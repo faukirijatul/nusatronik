@@ -32,7 +32,8 @@ Each phase ends with a **gate** that must be passed before the next phase starts
 
 ### Weeks 2–4: Infrastructure
 - [x] Monorepo with pnpm workspaces (`backend`, `frontend-storefront`, `frontend-admin`, `shared`, `infra`, `docs`).
-- [ ] CI/CD pipeline, and `dev` and `staging` environments.
+- [x] CI pipeline with GitHub Actions (install, lint, build, test).
+- [ ] CD and `dev` and `staging` environments.
 - Terraform for networking, databases, Redis, object storage, and CDN.
 - Basic observability: logs, metrics, and Sentry.
 - Domain setup, TLS certificates, and email (SPF, DKIM, DMARC).
