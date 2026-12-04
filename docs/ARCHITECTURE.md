@@ -71,7 +71,7 @@ Exception: the search indexer, media processing, and notification workers run as
 | Database | PostgreSQL 16 | MySQL | Strong transactions, JSONB for product attributes, partitioning support. |
 | ORM | Prisma | Drizzle | Clear migrations and strong types. |
 | Cache and locks | Redis | Memcached | Catalog cache, sessions, distributed stock locks. |
-| Search | Meilisearch (release 1), OpenSearch (at larger scale) | Algolia | Typo-tolerant search, filters, and synonyms at reasonable cost. |
+| Search | Meilisearch (release 1), OpenSearch (at larger scale) | Algolia (free tier, used for the demo) | Typo-tolerant search, filters, and synonyms at reasonable cost. |
 | Queues | BullMQ on Redis | Amazon SQS | Retries, delayed jobs, and priorities. |
 | File storage | S3-compatible object storage (AWS S3 Jakarta or Alibaba Cloud Jakarta) | Google Cloud Storage | Data stays in an Indonesian region. |
 | CDN | Cloudflare | AWS CloudFront | Edge locations in Jakarta and Surabaya, WAF, DDoS protection. |
