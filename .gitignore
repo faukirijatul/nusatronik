@@ -9,3 +9,8 @@ coverage/
 !.env.example
 .DS_Store
 *.log
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+!*.tfvars.example
