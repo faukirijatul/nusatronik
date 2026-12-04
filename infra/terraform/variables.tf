@@ -1,5 +1,5 @@
 variable "environments" {
-  description = "Environments to provision. Each one gets its own database, Redis, bucket, and backend service."
+  description = "Environments to provision. Each one gets its own database, bucket, and backend service. Redis is shared across all environments because the Upstash free plan allows one database."
   type        = set(string)
   default     = ["dev", "staging"]
 }
@@ -19,6 +19,11 @@ variable "render_api_key" {
 variable "render_owner_id" {
   description = "Render workspace owner ID."
   type        = string
+}
+
+variable "neon_org_id" {
+  type        = string
+  description = "Neon organization ID (format org-...)."
 }
 
 variable "neon_api_key" {
