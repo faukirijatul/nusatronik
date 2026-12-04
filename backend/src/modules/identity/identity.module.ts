@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common';
 import { PrismaModule } from '../../prisma/prisma.module';
-import { BrevoOtpSender } from './email-otp-sender';
+import { SmtpOtpSender } from './smtp-otp-sender';
 import { AuthController } from './auth.controller';
 import { AuthService } from './auth.service';
 import { GoogleAuthService } from './google-auth.service';
@@ -14,8 +14,8 @@ import { TokenService } from './token.service';
     AuthService,
     TokenService,
     GoogleAuthService,
-    // Without Brevo credentials, OTP codes are only logged (local development).
-    { provide: OTP_SENDER, useFactory: () => BrevoOtpSender.fromEnv() ?? new LogOtpSender() },
+    // Without SMTP credentials, OTP codes are only logged (local development).
+    { provide: OTP_SENDER, useFactory: () => SmtpOtpSender.fromEnv() ?? new LogOtpSender() },
   ],
 })
 export class IdentityModule {}
