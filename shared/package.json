@@ -2,5 +2,21 @@
   "name": "@nusatronik/shared",
   "version": "0.0.0",
   "private": true,
-  "description": "Design tokens, types, Zod schemas, and IDR money utilities"
+  "description": "Design tokens, types, Zod schemas, and IDR money utilities",
+  "exports": {
+    "./ui": "./ui/index.ts",
+    "./ui/styles.css": "./ui/styles.css"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "typescript": "^7.0.2",
+    "vitest": "^4.1.12"
+  }
 }
