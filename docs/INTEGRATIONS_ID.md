@@ -9,7 +9,7 @@ Version: 1.0 · Status: Draft · Note: this document is not legal or tax advice.
 | Payment gateway | Midtrans | Xendit | Contract under evaluation |
 | Couriers | JNE, J&T, SiCepat | AnterAja, Ninja Xpress | API onboarding |
 | Instant couriers | GoSend | GrabExpress | Partner onboarding |
-| WhatsApp messages | WhatsApp Business Platform (via official BSP) | SMS gateway | Business number verification |
+| WhatsApp messages | WhatsApp Cloud API direct from Meta (pay per message, no subscription, no BSP fee) | SMS gateway | Business number verification |
 | Transactional email | Amazon SES (Asia Pacific region) | Local SMTP provider | Ready |
 | SMS OTP | Registered official SMS provider | Second backup | Ready |
 | Social login | Google Sign-In | — | Ready |
@@ -149,7 +149,9 @@ The mapping table is stored in configuration, not hardcoded, so it can be update
 
 ### 4.1 WhatsApp Business
 
-- A WhatsApp Business account must be verified and connected through an official BSP (Business Solution Provider).
+- A WhatsApp Business account must be verified and connected through the official WhatsApp Cloud API (Meta, direct integration, no BSP).
+- Provider: **WhatsApp Cloud API direct from Meta**. There is no monthly subscription and no platform fee. Cost is Meta's per-message rate by category and country (see Meta's pricing page). Meta has charged per delivered message since 1 July 2025, not per conversation. Rates for Indonesia (IDR and USD rate cards) must be checked on Meta's rate card before launch.
+- Message cost depends on category: Authentication (OTP) and Utility are the cheapest. Marketing is the most expensive and needs marketing consent.
 - Transactional messages (OTP, order confirmation, shipment status) use **template messages** approved by Meta.
 - Promotional messages are sent only to users who gave marketing consent.
 - Users can unsubscribe by replying "STOP" or through account settings.
