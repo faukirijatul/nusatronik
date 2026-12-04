@@ -41,7 +41,7 @@ Each phase ends with a **gate** that must be passed before the next phase starts
 ### Application Foundation
 - [x] Core API skeleton with `identity`, `catalog`, and `inventory` modules, registered in `backend/src/modules`.
 - [x] Initial database migrations (DATABASE.md) and master data seeds (regions, couriers, roles).
-- Base UI component library (Button, Input, Card, Badge) per DESIGN_SYSTEM.md, located in `shared/ui`.
+- [x] Base UI component library (Button, Input, Card, Badge) per DESIGN_SYSTEM.md, located in `shared/ui`.
 - OTP authentication and Google Sign-In.
 
 **Gate 0:** staging environment running, login working, and payment gateway contract signed.
