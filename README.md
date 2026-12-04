@@ -4,6 +4,8 @@ Documentation for building **Nusatronik**, an online electronics store (e-commer
 
 > "Nusatronik" is a working name. Replace the name, logo, and domain before launch, and make sure it does not conflict with a trademark registered with DJKI (Indonesia's IP office).
 
+This project is developed by one person, Fauki Rijatul H.
+
 ## Documents
 
 | Document | Contents | Primary audience |
@@ -14,7 +16,7 @@ Documentation for building **Nusatronik**, an online electronics store (e-commer
 | [DATABASE.md](./docs/DATABASE.md) | Data schema, entities, relations, indexes, stock and order consistency rules | Backend, data |
 | [API.md](./docs/API.md) | REST API contract, authentication, response format, endpoint list | Frontend, backend, partners, mobile |
 | [INTEGRATIONS_ID.md](./docs/INTEGRATIONS_ID.md) | Payments, couriers, notifications, taxes, and Indonesian regulations | Backend, finance, legal |
-| [ROADMAP.md](./ROADMAP.md) | Phases, milestones, team, and Definition of Done | Product, PM, leadership |
+| [ROADMAP.md](./ROADMAP.md) | Phases, milestones, solo development plan, and Definition of Done | Owner, product |
 
 ## Recommended Reading Order
 
@@ -46,6 +48,24 @@ Requires Node.js 24 (see `.nvmrc`) and pnpm 11.
 pnpm install   # install all workspace packages
 pnpm build     # run build in every package that defines it
 ```
+
+### Backend environment
+
+Copy the example file and fill in the values. Never commit `.env`.
+
+```bash
+cp backend/.env.example backend/.env
+```
+
+- `SENTRY_DSN` is optional. Leave it empty to disable Sentry locally. Get the DSN from Sentry under Settings → Projects → (project) → Client Keys (DSN).
+- To run the built backend with this file:
+
+```bash
+pnpm --filter backend build
+pnpm --filter backend start
+```
+
+In Render, set the same variables in the service's Environment tab instead of using a `.env` file.
 
 ## Conventions
 
