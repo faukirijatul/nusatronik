@@ -58,7 +58,14 @@ cp backend/.env.example backend/.env
 ```
 
 - `SENTRY_DSN` is optional. Leave it empty to disable Sentry locally. Get the DSN from Sentry under Settings → Projects → (project) → Client Keys (DSN).
-- To run the built backend with this file:
+- The backend loads this file with the `dotenv` package at startup.
+- To run the backend in watch mode (rebuilds on change and restarts):
+
+```bash
+pnpm --filter backend dev
+```
+
+- To run the built backend:
 
 ```bash
 pnpm --filter backend build
