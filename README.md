@@ -8,12 +8,12 @@ Documentation for building **Nusatronik**, an online electronics store (e-commer
 
 | Document | Contents | Primary audience |
 |---|---|---|
-| [PRD.md](./PRD.md) | Product goals, personas, full feature list, user flows, acceptance criteria, release priorities | Product, stakeholders, team |
-| [DESIGN_SYSTEM.md](./DESIGN_SYSTEM.md) | Colors, typography, spacing, components, UI patterns, accessibility, IDR formatting | Designers, frontend |
-| [ARCHITECTURE.md](./ARCHITECTURE.md) | System architecture, tech stack, infrastructure, non-functional requirements, repository layout | Engineering, DevOps |
-| [DATABASE.md](./DATABASE.md) | Data schema, entities, relations, indexes, stock and order consistency rules | Backend, data |
-| [API.md](./API.md) | REST API contract, authentication, response format, endpoint list | Frontend, backend, partners, mobile |
-| [INTEGRATIONS_ID.md](./INTEGRATIONS_ID.md) | Payments, couriers, notifications, taxes, and Indonesian regulations | Backend, finance, legal |
+| [PRD.md](./docs/PRD.md) | Product goals, personas, full feature list, user flows, acceptance criteria, release priorities | Product, stakeholders, team |
+| [DESIGN_SYSTEM.md](./docs/DESIGN_SYSTEM.md) | Colors, typography, spacing, components, UI patterns, accessibility, IDR formatting | Designers, frontend |
+| [ARCHITECTURE.md](./docs/ARCHITECTURE.md) | System architecture, tech stack, infrastructure, non-functional requirements, repository layout | Engineering, DevOps |
+| [DATABASE.md](./docs/DATABASE.md) | Data schema, entities, relations, indexes, stock and order consistency rules | Backend, data |
+| [API.md](./docs/API.md) | REST API contract, authentication, response format, endpoint list | Frontend, backend, partners, mobile |
+| [INTEGRATIONS_ID.md](./docs/INTEGRATIONS_ID.md) | Payments, couriers, notifications, taxes, and Indonesian regulations | Backend, finance, legal |
 | [ROADMAP.md](./ROADMAP.md) | Phases, milestones, team, and Definition of Done | Product, PM, leadership |
 
 ## Recommended Reading Order
@@ -49,6 +49,7 @@ pnpm build     # run build in every package that defines it
 
 ## Conventions
 
+- Branching and pull request flow: see [docs/BRANCHING.md](./docs/BRANCHING.md).
 - Document language: English. User-facing UI copy is in Bahasa Indonesia, and examples in the docs show the Indonesian text where relevant.
 - Currency: Indonesian Rupiah (IDR), no decimals, dot as thousands separator: `Rp 249.999`.
 - System time zone: `Asia/Jakarta` (WIB, UTC+7). Users in eastern Indonesia (WITA/WIT) should see their local time.
