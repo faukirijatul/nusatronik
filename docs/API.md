@@ -20,7 +20,7 @@ API version: v1 · Base URL: `https://api.nusatronik.id/v1` · Format: JSON (UTF
 | Token | Format | Lifetime | Storage |
 |---|---|---|---|
 | Access token | JWT (RS256) | 15 minutes | Client memory (not localStorage). |
-| Refresh token | Opaque string | 30 days, rotated | `HttpOnly`, `Secure`, `SameSite=Strict` cookie, path `/v1/auth`. |
+| Refresh token | Opaque string | 30 days, rotated | `HttpOnly`, `Secure`, `SameSite=Strict` cookie, path `/auth`. |
 
 Access header: `Authorization: Bearer <access_token>`.
 
