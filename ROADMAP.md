@@ -40,7 +40,7 @@ Each phase ends with a **gate** that must be passed before the next phase starts
 
 ### Application Foundation
 - [x] Core API skeleton with `identity`, `catalog`, and `inventory` modules, registered in `backend/src/modules`.
-- Initial database migrations (DATABASE.md) and master data seeds (regions, couriers, roles).
+- [x] Initial database migrations (DATABASE.md) and master data seeds (regions, couriers, roles).
 - Base UI component library (Button, Input, Card, Badge) per DESIGN_SYSTEM.md, located in `shared/ui`.
 - OTP authentication and Google Sign-In.
 
