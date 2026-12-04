@@ -11,7 +11,7 @@ export interface OtpMessage {
   code: string;
 }
 
-// Delivers OTP codes to the user. Replace with the WhatsApp/SMS provider adapter once a provider is contracted.
+// Delivers OTP codes to the user. Implementations: WhatsAppOtpSender (production) and LogOtpSender (local).
 export interface OtpSender {
   send(message: OtpMessage): Promise<void>;
 }
