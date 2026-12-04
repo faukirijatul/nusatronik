@@ -1,3 +1,4 @@
+import 'dotenv/config';
 import './instrument';
 import 'reflect-metadata';
 import { HttpAdapterHost, NestFactory } from '@nestjs/core';
