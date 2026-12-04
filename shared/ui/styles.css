@@ -1,0 +1,321 @@
+/* Design tokens from docs/DESIGN_SYSTEM.md (sections 2 to 4, 6, 8). */
+:root {
+  --color-brand-50: #EFF6FF;
+  --color-brand-100: #DBEAFE;
+  --color-brand-300: #93C5FD;
+  --color-brand-400: #60A5FA;
+  --color-brand-500: #2563EB;
+  --color-brand-600: #1D4ED8;
+  --color-brand-700: #1E40AF;
+
+  --color-navy-500: #475569;
+  --color-navy-700: #1B2747;
+  --color-navy-800: #111A33;
+  --color-navy-900: #0B1020;
+
+  --color-success-500: #16A34A;
+  --color-warning-500: #F59E0B;
+  --color-danger-500: #DC2626;
+  --color-info-500: #0EA5E9;
+  --color-promo-500: #EF4444;
+
+  --color-neutral-0: #FFFFFF;
+  --color-neutral-50: #F8FAFC;
+  --color-neutral-100: #F1F5F9;
+  --color-neutral-200: #E2E8F0;
+  --color-neutral-400: #94A3B8;
+  --color-neutral-600: #475569;
+  --color-neutral-900: #0F172A;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-pill: 999px;
+
+  --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.06);
+  --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.08);
+  --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.12);
+  --shadow-glow: 0 8px 24px rgba(37, 99, 235, 0.35);
+
+  --motion-base: 200ms cubic-bezier(0.2, 0, 0, 1);
+
+  --font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+/* Button */
+.nst-button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  border: 1px solid transparent;
+  font-family: var(--font-family);
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+  transition: background-color var(--motion-base), color var(--motion-base), opacity var(--motion-base);
+}
+
+.nst-button:focus-visible {
+  outline: 2px solid var(--color-brand-500);
+  outline-offset: 2px;
+}
+
+.nst-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.nst-button--sm {
+  height: 32px;
+  padding: 0 var(--space-3);
+  font-size: 13px;
+  border-radius: var(--radius-md);
+}
+
+.nst-button--md {
+  height: 40px;
+  padding: 0 var(--space-4);
+  font-size: 14px;
+  border-radius: var(--radius-pill);
+}
+
+.nst-button--lg {
+  height: 48px;
+  padding: 0 var(--space-6);
+  font-size: 16px;
+  border-radius: var(--radius-pill);
+}
+
+.nst-button--primary {
+  background: var(--color-brand-500);
+  color: var(--color-neutral-0);
+}
+
+.nst-button--primary:not(:disabled):hover {
+  background: var(--color-brand-600);
+}
+
+.nst-button--primary:not(:disabled):active {
+  background: var(--color-brand-700);
+}
+
+.nst-button--primary-hero {
+  background: var(--color-brand-500);
+  color: var(--color-neutral-0);
+  box-shadow: var(--shadow-glow);
+}
+
+.nst-button--primary-hero:not(:disabled):hover {
+  background: var(--color-brand-600);
+}
+
+.nst-button--primary-hero:not(:disabled):active {
+  background: var(--color-brand-700);
+}
+
+.nst-button--secondary {
+  background: var(--color-neutral-0);
+  color: var(--color-brand-500);
+  border-color: var(--color-brand-500);
+}
+
+.nst-button--secondary:not(:disabled):hover {
+  background: var(--color-brand-50);
+}
+
+.nst-button--secondary:not(:disabled):active {
+  background: var(--color-brand-100);
+}
+
+.nst-button--ghost {
+  background: transparent;
+  color: var(--color-neutral-900);
+}
+
+.nst-button--ghost:not(:disabled):hover {
+  background: var(--color-neutral-100);
+}
+
+.nst-button--destructive {
+  background: var(--color-danger-500);
+  color: var(--color-neutral-0);
+}
+
+.nst-button--destructive:not(:disabled):hover {
+  opacity: 0.9;
+}
+
+.nst-button--icon {
+  width: 40px;
+  padding: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--color-neutral-600);
+}
+
+.nst-button--icon:not(:disabled):hover {
+  background: var(--color-neutral-100);
+}
+
+.nst-button__spinner {
+  width: 1em;
+  height: 1em;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: nst-spin 0.8s linear infinite;
+}
+
+/* Touch targets: at least 44 px on mobile, using an invisible hit area for small buttons. */
+@media (max-width: 639px) {
+  .nst-button--sm::after {
+    content: "";
+    position: absolute;
+    inset: -6px 0;
+  }
+}
+
+@keyframes nst-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nst-button {
+    transition: none;
+  }
+
+  .nst-button__spinner {
+    animation: none;
+  }
+}
+
+/* Input and field */
+.nst-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  font-family: var(--font-family);
+}
+
+.nst-field__label {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--color-neutral-900);
+}
+
+.nst-input {
+  height: 44px;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--color-neutral-200);
+  border-radius: var(--radius-md);
+  background: var(--color-neutral-100);
+  box-shadow: var(--shadow-xs);
+  font-family: var(--font-family);
+  font-size: 15px;
+  color: var(--color-neutral-900);
+}
+
+.nst-input::placeholder {
+  color: var(--color-neutral-400);
+}
+
+.nst-input:focus-visible {
+  outline: none;
+  border-color: var(--color-brand-500);
+  box-shadow: 0 0 0 3px var(--color-brand-100);
+}
+
+.nst-input:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.nst-input[aria-invalid="true"] {
+  border-color: var(--color-danger-500);
+}
+
+.nst-field__hint,
+.nst-field__error {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.nst-field__hint {
+  color: var(--color-neutral-600);
+}
+
+.nst-field__error {
+  color: var(--color-danger-500);
+}
+
+/* Card */
+.nst-card {
+  background: var(--color-neutral-0);
+  border: 1px solid var(--color-neutral-200);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  padding: var(--space-4);
+  font-family: var(--font-family);
+}
+
+.nst-card--interactive {
+  cursor: pointer;
+}
+
+.nst-card--interactive:hover {
+  box-shadow: var(--shadow-md);
+}
+
+/* Badge */
+.nst-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-family);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.45;
+  white-space: nowrap;
+}
+
+.nst-badge--discount {
+  background: var(--color-danger-500);
+  color: var(--color-neutral-0);
+}
+
+.nst-badge--best-seller {
+  background: var(--color-warning-500);
+  color: var(--color-navy-900);
+}
+
+.nst-badge--new {
+  background: var(--color-brand-500);
+  color: var(--color-neutral-0);
+}
+
+.nst-badge--success {
+  background: color-mix(in srgb, var(--color-success-500) 10%, transparent);
+  color: var(--color-success-500);
+}
+
+.nst-badge--original {
+  background: var(--color-brand-100);
+  color: var(--color-brand-700);
+}
+
+.nst-badge--limited {
+  background: color-mix(in srgb, var(--color-warning-500) 10%, transparent);
+  color: var(--color-warning-500);
+}
