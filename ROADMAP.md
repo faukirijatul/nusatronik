@@ -2,7 +2,7 @@
 
 Version: 1.0 · Estimated total: 9 months to phase 2, then ongoing.
 
-Time estimates are indicative and assume the team in section 5. The final schedule is set after payment gateway and courier contracts are signed, since these often sit on the critical path.
+Time estimates are indicative and assume one developer (section 5). The final schedule is set after payment gateway and courier contracts are signed, since these often sit on the critical path.
 
 ## 1. Phases
 
@@ -17,20 +17,20 @@ Each phase ends with a **gate** that must be passed before the next phase starts
 
 ## 2. Phase 0 — Foundation (6 weeks)
 
-### Weeks 1–2: Product and Design Preparation
+### Product and Design Preparation
 - Finalize the PRD and open decisions (PRD section 11).
 - High-fidelity designs for homepage, catalog, product, cart, checkout, account, and admin, based on DESIGN_SYSTEM.md.
 - Usability testing with 8 to 10 prospective users from personas P1–P4.
 - Initial catalog list: 150 to 300 SKUs for release 1.
 
-### Weeks 1–3: Contracts and Legal
+### Contracts and Legal
 - Start onboarding with payment gateways (Midtrans, with Xendit as backup).
 - Start onboarding with couriers: JNE, J&T, SiCepat, AnterAja, and instant couriers.
 - Start PSE registration with Komdigi, NIB, and WhatsApp Business verification.
 - Prepare privacy policy, terms and conditions, and return policy (first drafts).
 - Select a tax consultant and confirm VAT treatment.
 
-### Weeks 2–4: Infrastructure
+### Infrastructure
 - [x] Monorepo with pnpm workspaces (`backend`, `frontend-storefront`, `frontend-admin`, `shared`, `infra`, `docs`).
 - [x] CI pipeline with GitHub Actions (install, lint, build, test).
 - [x] CD and `dev` and `staging` environments. Pushes to `dev` and `staging` deploy the backend to Render. Both health endpoints return 200.
@@ -38,7 +38,7 @@ Each phase ends with a **gate** that must be passed before the next phase starts
 - [x] Basic observability: logs, metrics, and Sentry. Structured JSON logs with `nestjs-pino`, Prometheus metrics at `/metrics`, and Sentry error reporting that is enabled when `SENTRY_DSN` is set.
 - Domain setup, TLS certificates, and email (SPF, DKIM, DMARC).
 
-### Weeks 4–6: Application Foundation
+### Application Foundation
 - Core API skeleton with `identity`, `catalog`, and `inventory` modules.
 - Initial database migrations (DATABASE.md) and master data seeds (regions, couriers, roles).
 - Base UI component library (Button, Input, Card, Badge) per DESIGN_SYSTEM.md, located in `shared/ui`.
@@ -50,7 +50,7 @@ Each phase ends with a **gate** that must be passed before the next phase starts
 
 Divided into four main sprints with clear themes. Each sprint lasts 3 weeks.
 
-### Sprint 1 — Catalog and Search (weeks 7–9)
+### Sprint 1 — Catalog and Search
 
 - Complete `catalog` module: categories, products, variants, images, attributes.
 - Bulk product import via CSV or XLSX with error reports.
@@ -61,7 +61,7 @@ Divided into four main sprints with clear themes. Each sprint lasts 3 weeks.
 
 **Outcome:** users can browse and view product details with real data.
 
-### Sprint 2 — Cart, Checkout, and Payments (weeks 10–12)
+### Sprint 2 — Cart, Checkout, and Payments
 
 - `inventory` module with stock reservation in Redis and PostgreSQL (DATABASE.md section 21).
 - `cart` module for guests and logged-in users, including cart merging.
@@ -73,7 +73,7 @@ Divided into four main sprints with clear themes. Each sprint lasts 3 weeks.
 
 **Outcome:** purchases can be completed through payment confirmation in sandbox.
 
-### Sprint 3 — Shipping, Accounts, and Notifications (weeks 13–15)
+### Sprint 3 — Shipping, Accounts, and Notifications
 
 - `shipping` module with rates, courier selection, and tracking number creation.
 - Integration with at least three couriers (JNE, J&T, SiCepat) with status mapping.
@@ -85,7 +85,7 @@ Divided into four main sprints with clear themes. Each sprint lasts 3 weeks.
 
 **Outcome:** orders can be shipped and tracked from start to delivery.
 
-### Sprint 4 — Promotions, Reviews, Support, and Release Readiness (weeks 16–18)
+### Sprint 4 — Promotions, Reviews, Support, and Release Readiness
 
 - `promo` module: scheduled flash sales, countdown, vouchers, and stacking rules (PRM-01 to PRM-06).
 - `review` module with moderation (REV-01 to REV-06).
@@ -99,7 +99,7 @@ Divided into four main sprints with clear themes. Each sprint lasts 3 weeks.
 
 **Outcome:** all P0 features complete and ready for limited user testing.
 
-### Week 18: Soft Launch and Public Release
+### Soft Launch and Public Release
 
 - **Soft launch (week 17):** limited invitations to 500 to 1,000 users, with one category and 150 SKUs. Monitor conversion, errors, and satisfaction.
 - **Public release (week 18):** after the release gate passes. The first flash sale is scheduled two weeks later, so stability is proven first.
@@ -124,37 +124,25 @@ Public release happens only if all the following criteria are met:
 
 ## 5. Team
 
-### 5.1 Release 1 Team Composition
+### 5.1 Solo Developer
 
-| Role | Count | Main responsibilities |
-|---|---|---|
-| Product Manager | 1 | Priorities, backlog, and product decisions. |
-| Product Designer | 2 | UI, UX, and design system. |
-| Frontend Engineer | 3 | Storefront, admin, and components. |
-| Backend Engineer | 3 | Core API, inventory, payments, and shipping. |
-| Data/Search Engineer | 1 | Search, initial recommendations, and reporting. |
-| DevOps/SRE | 1 | Infrastructure, CI/CD, observability, and operational security. |
-| QA Engineer | 2 | Automated and manual testing, load testing. |
-| Content/Catalog | 2 | Product data, photos, and descriptions. |
-| Operations | 2 | Warehouse, couriers, and product sourcing. |
-| Customer Success | 2 | CS, returns, and warranty. |
-| Legal and Compliance | 1 (part-time) | Regulation, contracts, and PSE. |
-| Finance | 1 (part-time) | Reconciliation, tax, and settlement. |
+This project is built and maintained by one person, Fauki Rijatul H. That person covers all engineering roles: backend, frontend, DevOps and observability, QA, and product decisions.
 
-Core total: about 22 people, including non-engineering staff.
+Non-engineering work (legal, tax, catalog content, warehouse, and customer success) is outside the codebase. It is handled by the owner directly or by external partners and consultants. The Owner columns in sections 4, 8, and 13 name the function responsible, not a separate person.
 
-### 5.2 Work Split
+### 5.2 Working Model
 
-- Three feature teams (catalog and search, checkout and payments, accounts and support) work in parallel with one platform team.
-- Each module has one code owner responsible for its quality and documentation.
-- Sprint demos every two weeks with operations and CS stakeholders.
+- One developer works through the branching flow in [BRANCHING.md](./docs/BRANCHING.md): one `feature/` branch per task, PR into `dev`, then promotion to `staging` and `main`.
+- Each module has one owner, who is the same developer.
+- Pull requests are self-reviewed and merged only after CI passes. Branch protection requires CI, not a second approval.
+- Scope is planned to tolerate interruptions, since the schedule has no backup developer.
 
 ## 6. Methodology and Rhythm
 
 - **Sprints:** 3 weeks for phase 1, 2 weeks for phases 2 and 3.
-- **Daily standup:** 15 minutes, asynchronous when possible.
-- **Refinement:** once per week, to make sure the backlog is ready.
-- **Demo and review:** at the end of each sprint.
+- **Progress tracking:** checkboxes in this roadmap, updated when each item is merged.
+- **Planning:** once per week, to make sure the backlog is ready.
+- **Review:** at the end of each sprint, check merged work against staging.
 - **Retrospective:** at the end of each sprint, with one process improvement tracked.
 - **Definition of Ready:** user stories have clear acceptance criteria, designs, and dependencies.
 - **Definition of Done:** see section 7.
@@ -163,7 +151,7 @@ Core total: about 22 people, including non-engineering staff.
 
 A feature is considered done when:
 
-- [ ] Code is reviewed by at least one other engineer (pull request approved).
+- [ ] Pull request is merged after CI passes (solo maintainer, no second reviewer).
 - [ ] Unit and integration tests pass. Coverage meets the module standard.
 - [ ] E2E tests for the main flow pass in CI.
 - [ ] Follows DESIGN_SYSTEM.md (tokens, components, accessibility).
@@ -173,7 +161,7 @@ A feature is considered done when:
 - [ ] Audit events are recorded for sensitive actions.
 - [ ] API or module documentation is updated (API.md, DATABASE.md).
 - [ ] QA tested in staging.
-- [ ] Product owner approves against the acceptance criteria in the PRD.
+- [ ] Owner approves against the acceptance criteria in the PRD.
 
 ## 8. Schedule Risk Management
 
@@ -186,7 +174,7 @@ A feature is considered done when:
 | Product photo and data quality below standard | Medium | Medium | Set photo standards in phase 0. Use catalog templates. |
 | Warehouse stock out of sync with the system | Medium | High | Initial stock count and daily reconciliation before soft launch. |
 | Load test reveals major bottlenecks | Medium | High | Load test in weeks 15 and 17, not only at the end. |
-| Key team member leaves | Low | High | Documentation, pair programming, and dual code owners. |
+| Solo developer unavailable (illness, burnout) | Medium | High | Keep documentation current, keep CI/CD automated, and plan scope with slack. |
 
 ## 9. After Release 1: Phase 2 (P1)
 
