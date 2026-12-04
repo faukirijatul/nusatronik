@@ -35,7 +35,7 @@ Each phase ends with a **gate** that must be passed before the next phase starts
 - [x] CI pipeline with GitHub Actions (install, lint, build, test).
 - [x] CD and `dev` and `staging` environments. Pushes to `dev` and `staging` deploy the backend to Render. Both health endpoints return 200.
 - [x] Terraform for networking, databases, Redis, object storage, and CDN. Covers the free-tier stack for `dev` and `staging` in `infra/terraform` (database, Redis, object storage, and backend hosting). CDN and networking come from the platforms. Applied for `dev` and `staging`.
-- Basic observability: logs, metrics, and Sentry.
+- [x] Basic observability: logs, metrics, and Sentry. Structured JSON logs with `nestjs-pino`, Prometheus metrics at `/metrics`, and Sentry error reporting that is enabled when `SENTRY_DSN` is set.
 - Domain setup, TLS certificates, and email (SPF, DKIM, DMARC).
 
 ### Weeks 4–6: Application Foundation
