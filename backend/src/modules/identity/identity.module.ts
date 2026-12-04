@@ -5,6 +5,7 @@ import { AuthService } from './auth.service';
 import { GoogleAuthService } from './google-auth.service';
 import { LogOtpSender, OTP_SENDER } from './otp-sender';
 import { TokenService } from './token.service';
+import { WhatsAppOtpSender } from './whatsapp-otp-sender';
 
 @Module({
   imports: [PrismaModule],
@@ -13,7 +14,8 @@ import { TokenService } from './token.service';
     AuthService,
     TokenService,
     GoogleAuthService,
-    { provide: OTP_SENDER, useClass: LogOtpSender },
+    // Without WhatsApp credentials, OTP codes are only logged (local development).
+    { provide: OTP_SENDER, useFactory: () => WhatsAppOtpSender.fromEnv() ?? new LogOtpSender() },
   ],
 })
 export class IdentityModule {}
