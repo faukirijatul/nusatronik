@@ -35,16 +35,16 @@ export class AuthService {
   ) {}
 
   async requestOtp(
-    input: { phone?: unknown; purpose?: unknown },
+    input: { email?: unknown; purpose?: unknown },
     now: Date = new Date(),
   ): Promise<{ otp_id: string; expires_in: number; resend_after: number }> {
-    const phone = normalizeIndonesianPhone(input.phone);
+    const email = normalizeEmail(input.email);
     if (input.purpose !== OtpPurpose.LOGIN) {
       throw validationError('purpose', 'Tujuan OTP hanya LOGIN untuk saat ini.');
     }
 
     const latest = await this.prisma.otpCode.findFirst({
-      where: { target: phone, purpose: OtpPurpose.LOGIN, channel: OtpChannel.WHATSAPP },
+      where: { target: email, purpose: OtpPurpose.LOGIN, channel: OtpChannel.EMAIL },
       orderBy: { createdAt: 'desc' },
     });
     if (latest) {
@@ -60,8 +60,8 @@ export class AuthService {
     await this.prisma.otpCode.create({
       data: {
         id: otpId,
-        target: phone,
-        channel: OtpChannel.WHATSAPP,
+        target: email,
+        channel: OtpChannel.EMAIL,
         purpose: OtpPurpose.LOGIN,
         codeHash: hashOtp(otpId, code),
         expiresAt: new Date(now.getTime() + OTP_TTL_MS),
@@ -70,9 +70,9 @@ export class AuthService {
     });
     await this.otpSender.send({
       otpId,
-      channel: OtpChannel.WHATSAPP,
+      channel: OtpChannel.EMAIL,
       purpose: OtpPurpose.LOGIN,
-      target: phone,
+      target: email,
       code,
     });
 
@@ -112,18 +112,20 @@ export class AuthService {
     });
     if (consumed.count === 0) throw validationError('code', 'Kode OTP salah atau sudah dipakai.');
 
-    const phone = otp.target;
-    const existing = await this.prisma.user.findFirst({ where: { phone, deletedAt: null } });
+    const email = otp.target;
+    const existing = await this.prisma.user.findFirst({
+      where: { email: { equals: email, mode: 'insensitive' }, deletedAt: null },
+    });
     const user = existing
       ? await this.prisma.user.update({
           where: { id: existing.id },
-          data: { phoneVerifiedAt: existing.phoneVerifiedAt ?? now, lastLoginAt: now },
+          data: { emailVerifiedAt: existing.emailVerifiedAt ?? now, lastLoginAt: now },
         })
       : await this.prisma.user.create({
           data: {
-            phone,
-            fullName: `Pengguna ${phone.slice(-4)}`,
-            phoneVerifiedAt: now,
+            email,
+            fullName: 'Pengguna',
+            emailVerifiedAt: now,
             lastLoginAt: now,
           },
         });
@@ -249,15 +251,12 @@ export class AuthService {
   }
 }
 
-export function normalizeIndonesianPhone(value: unknown): string {
-  let phone = typeof value === 'string' ? value.replace(/[\s-]/g, '') : '';
-  if (phone.startsWith('08')) phone = `+62${phone.slice(1)}`;
-  else if (phone.startsWith('62')) phone = `+${phone}`;
-
-  if (!/^\+628\d{7,11}$/.test(phone)) {
-    throw validationError('phone', 'Nomor HP tidak valid. Gunakan format 08xxxxxxxxxx atau +628xxxxxxxxxx.');
+export function normalizeEmail(value: unknown): string {
+  const email = typeof value === 'string' ? value.trim().toLowerCase() : '';
+  if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    throw validationError('email', 'Alamat email tidak valid.');
   }
-  return phone;
+  return email;
 }
 
 function requireString(value: unknown, field: string): string {

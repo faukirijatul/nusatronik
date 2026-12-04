@@ -24,10 +24,10 @@ API version: v1 · Base URL: `https://api.nusatronik.id/v1` · Format: JSON (UTF
 
 Access header: `Authorization: Bearer <access_token>`.
 
-### 2.2 WhatsApp OTP Login Flow
+### 2.2 Email OTP Login Flow
 
 ```
-POST /auth/otp/request   { "phone": "+628123456789", "purpose": "LOGIN" }
+POST /auth/otp/request   { "email": "budi@example.com", "purpose": "LOGIN" }
 → 202 { "otp_id": "...", "expires_in": 300, "resend_after": 60 }
 
 POST /auth/otp/verify    { "otp_id": "...", "code": "123456" }

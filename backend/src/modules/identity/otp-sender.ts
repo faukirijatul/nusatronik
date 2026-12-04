@@ -11,7 +11,7 @@ export interface OtpMessage {
   code: string;
 }
 
-// Delivers OTP codes to the user. Implementations: WhatsAppOtpSender (production) and LogOtpSender (local).
+// Delivers OTP codes to the user. Implementations: BrevoOtpSender (production) and LogOtpSender (local).
 export interface OtpSender {
   send(message: OtpMessage): Promise<void>;
 }
