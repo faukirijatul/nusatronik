@@ -1,0 +1,266 @@
+# Roadmap and Execution Plan — Nusatronik
+
+Version: 1.0 · Estimated total: 9 months to phase 2, then ongoing.
+
+Time estimates are indicative and assume the team in section 5. The final schedule is set after payment gateway and courier contracts are signed, since these often sit on the critical path.
+
+## 1. Phases
+
+| Phase | Name | Duration | Main goal |
+|---|---|---|---|
+| 0 | Foundation | 6 weeks | Repositories, base infrastructure, design, and third-party contracts. |
+| 1 | Release 1 (complete MVP) | 12 weeks | Full online store for consumers, with all P0 features. |
+| 2 | Growth | 8 weeks | P1 features: comparison, recommendations, basic loyalty, conversion optimization. |
+| 3 | Platform | 12+ weeks | Seller marketplace, native mobile apps, full loyalty program. |
+
+Each phase ends with a **gate** that must be passed before the next phase starts (see section 4).
+
+## 2. Phase 0 — Foundation (6 weeks)
+
+### Weeks 1–2: Product and Design Preparation
+- Finalize the PRD and open decisions (PRD section 11).
+- High-fidelity designs for homepage, catalog, product, cart, checkout, account, and admin, based on DESIGN_SYSTEM.md.
+- Usability testing with 8 to 10 prospective users from personas P1–P4.
+- Initial catalog list: 150 to 300 SKUs for release 1.
+
+### Weeks 1–3: Contracts and Legal
+- Start onboarding with payment gateways (Midtrans, with Xendit as backup).
+- Start onboarding with couriers: JNE, J&T, SiCepat, AnterAja, and instant couriers.
+- Start PSE registration with Komdigi, NIB, and WhatsApp Business verification.
+- Prepare privacy policy, terms and conditions, and return policy (first drafts).
+- Select a tax consultant and confirm VAT treatment.
+
+### Weeks 2–4: Infrastructure
+- [x] Monorepo with pnpm workspaces (`backend`, `frontend-storefront`, `frontend-admin`, `shared`, `infra`, `docs`).
+- [ ] CI/CD pipeline, and `dev` and `staging` environments.
+- Terraform for networking, databases, Redis, object storage, and CDN.
+- Basic observability: logs, metrics, and Sentry.
+- Domain setup, TLS certificates, and email (SPF, DKIM, DMARC).
+
+### Weeks 4–6: Application Foundation
+- Core API skeleton with `identity`, `catalog`, and `inventory` modules.
+- Initial database migrations (DATABASE.md) and master data seeds (regions, couriers, roles).
+- Base UI component library (Button, Input, Card, Badge) per DESIGN_SYSTEM.md, located in `shared/ui`.
+- OTP authentication and Google Sign-In.
+
+**Gate 0:** staging environment running, login working, and payment gateway contract signed.
+
+## 3. Phase 1 — Release 1 (12 weeks)
+
+Divided into four main sprints with clear themes. Each sprint lasts 3 weeks.
+
+### Sprint 1 — Catalog and Search (weeks 7–9)
+
+- Complete `catalog` module: categories, products, variants, images, attributes.
+- Bulk product import via CSV or XLSX with error reports.
+- Category pages with filters and sorting (CAT-01 to CAT-04).
+- Meilisearch integration and autocomplete search (NAV-03, CAT-06).
+- Product detail pages (PDP-01 to PDP-09).
+- Admin panel: product and category management (ADM-01, ADM-02, ADM-04).
+
+**Outcome:** users can browse and view product details with real data.
+
+### Sprint 2 — Cart, Checkout, and Payments (weeks 10–12)
+
+- `inventory` module with stock reservation in Redis and PostgreSQL (DATABASE.md section 21).
+- `cart` module for guests and logged-in users, including cart merging.
+- `checkout` module with idempotency and price and stock validation.
+- Payment integration: QRIS, e-wallets, virtual accounts, cards, and PayLater.
+- Payment webhooks with signature verification and duplicate event handling.
+- Order expiry job and stock release.
+- Sandbox testing for all scenarios in INTEGRATIONS_ID.md section 2.3.
+
+**Outcome:** purchases can be completed through payment confirmation in sandbox.
+
+### Sprint 3 — Shipping, Accounts, and Notifications (weeks 13–15)
+
+- `shipping` module with rates, courier selection, and tracking number creation.
+- Integration with at least three couriers (JNE, J&T, SiCepat) with status mapping.
+- Order tracking page and account pages (ACC-01 to ACC-07).
+- Address book with region data and postal codes (ACC-03).
+- WhatsApp notifications (approved templates) and transactional email.
+- Notification center and preferences (ACC-06).
+- Admin panel: orders, tracking numbers, and labels (ADM-05).
+
+**Outcome:** orders can be shipped and tracked from start to delivery.
+
+### Sprint 4 — Promotions, Reviews, Support, and Release Readiness (weeks 16–18)
+
+- `promo` module: scheduled flash sales, countdown, vouchers, and stacking rules (PRM-01 to PRM-06).
+- `review` module with moderation (REV-01 to REV-06).
+- `support` module: tickets, return requests, and warranty claims (CS-01 to CS-07).
+- Homepage with blocks managed by admin (HOM-01 to HOM-08).
+- Admin panel: promotions, moderation, basic reports, and audit log (ADM-06, ADM-07, ADM-10, ADM-11).
+- Flash sale load test with k6 (5,000 concurrent users).
+- Third-party penetration test and fixing of critical findings.
+- Accessibility testing with screen readers.
+- Training for CS and warehouse teams.
+
+**Outcome:** all P0 features complete and ready for limited user testing.
+
+### Week 18: Soft Launch and Public Release
+
+- **Soft launch (week 17):** limited invitations to 500 to 1,000 users, with one category and 150 SKUs. Monitor conversion, errors, and satisfaction.
+- **Public release (week 18):** after the release gate passes. The first flash sale is scheduled two weeks later, so stability is proven first.
+
+## 4. Release Gate
+
+Public release happens only if all the following criteria are met:
+
+| Category | Criteria | Owner |
+|---|---|---|
+| Functional | All P0 features pass UAT. No open severity 1 or 2 bugs. | QA and Product |
+| Payments | Each payment method succeeds in production with test transactions. | Finance and Backend |
+| Shipping | At least three active couriers with working tracking. | Operations |
+| Performance | Mobile LCP p75 under 2.5 seconds. Load test passed. | Engineering |
+| Security | Penetration test completed. Critical and high findings closed. | Security |
+| Privacy | Privacy policy published. Consent banner and newsletter working. | Legal and Engineering |
+| Legal | NIB, NPWP, PSE, and product certifications for the initial catalog complete. | Legal |
+| Tax | VAT configured and confirmed by the consultant. | Finance |
+| Operations | Warehouse ready, return and claim SOPs available, CS team trained. | Operations |
+| Monitoring | Dashboards and alerts active. On-call rotation in place. | DevOps |
+| Rollback plan | Rollback procedure and incident communication tested. | Engineering |
+
+## 5. Team
+
+### 5.1 Release 1 Team Composition
+
+| Role | Count | Main responsibilities |
+|---|---|---|
+| Product Manager | 1 | Priorities, backlog, and product decisions. |
+| Product Designer | 2 | UI, UX, and design system. |
+| Frontend Engineer | 3 | Storefront, admin, and components. |
+| Backend Engineer | 3 | Core API, inventory, payments, and shipping. |
+| Data/Search Engineer | 1 | Search, initial recommendations, and reporting. |
+| DevOps/SRE | 1 | Infrastructure, CI/CD, observability, and operational security. |
+| QA Engineer | 2 | Automated and manual testing, load testing. |
+| Content/Catalog | 2 | Product data, photos, and descriptions. |
+| Operations | 2 | Warehouse, couriers, and product sourcing. |
+| Customer Success | 2 | CS, returns, and warranty. |
+| Legal and Compliance | 1 (part-time) | Regulation, contracts, and PSE. |
+| Finance | 1 (part-time) | Reconciliation, tax, and settlement. |
+
+Core total: about 22 people, including non-engineering staff.
+
+### 5.2 Work Split
+
+- Three feature teams (catalog and search, checkout and payments, accounts and support) work in parallel with one platform team.
+- Each module has one code owner responsible for its quality and documentation.
+- Sprint demos every two weeks with operations and CS stakeholders.
+
+## 6. Methodology and Rhythm
+
+- **Sprints:** 3 weeks for phase 1, 2 weeks for phases 2 and 3.
+- **Daily standup:** 15 minutes, asynchronous when possible.
+- **Refinement:** once per week, to make sure the backlog is ready.
+- **Demo and review:** at the end of each sprint.
+- **Retrospective:** at the end of each sprint, with one process improvement tracked.
+- **Definition of Ready:** user stories have clear acceptance criteria, designs, and dependencies.
+- **Definition of Done:** see section 7.
+
+## 7. Definition of Done
+
+A feature is considered done when:
+
+- [ ] Code is reviewed by at least one other engineer (pull request approved).
+- [ ] Unit and integration tests pass. Coverage meets the module standard.
+- [ ] E2E tests for the main flow pass in CI.
+- [ ] Follows DESIGN_SYSTEM.md (tokens, components, accessibility).
+- [ ] Text is in Indonesian and follows the microcopy guidelines.
+- [ ] No new errors in Sentry in staging for 24 hours.
+- [ ] Logs and metrics are available for the feature.
+- [ ] Audit events are recorded for sensitive actions.
+- [ ] API or module documentation is updated (API.md, DATABASE.md).
+- [ ] QA tested in staging.
+- [ ] Product owner approves against the acceptance criteria in the PRD.
+
+## 8. Schedule Risk Management
+
+| Risk | Probability | Impact | Action |
+|---|---|---|---|
+| Payment gateway onboarding takes longer than expected | High | High | Start in week 1. Prepare two gateways. Use sandbox for development. |
+| WhatsApp Business integration and template approval are slow | Medium | Medium | Start verification in week 1. Use SMS and email as backup. |
+| PSE registration not complete at launch | Medium | High | Apply from phase 0. Set public launch date after PSE approval. |
+| Courier status mapping needs many adjustments | High | Medium | Start with one main courier. Add others gradually. |
+| Product photo and data quality below standard | Medium | Medium | Set photo standards in phase 0. Use catalog templates. |
+| Warehouse stock out of sync with the system | Medium | High | Initial stock count and daily reconciliation before soft launch. |
+| Load test reveals major bottlenecks | Medium | High | Load test in weeks 15 and 17, not only at the end. |
+| Key team member leaves | Low | High | Documentation, pair programming, and dual code owners. |
+
+## 9. After Release 1: Phase 2 (P1)
+
+Phase 2 priorities based on impact and soft launch data:
+
+1. **Product comparison** (CAT-05) and category-specific filters (CAT-03).
+2. **Recommended for you** (HOM-06) with simple rules first, then a lightweight model.
+3. **Instant delivery** (CHK-05) in Greater Jakarta and major cities.
+4. **Credit card installments** (PAY-06) and COD (PAY-07) with tested limits.
+5. **Tax invoices** (CHK-07), with e-Faktur integration if research is complete.
+6. **Price drop notifications** on the wishlist (ACC-05).
+7. **Live chat with CS** (CS-04) and product Q&A (PDP-08).
+8. **Two-factor authentication** (ACC-07) and personal data download (ACC-09).
+9. **Multi-warehouse routing** and split shipments (SHP-05, SHP-06).
+10. **Referral codes** (PRM-05) and seller replies on reviews (REV-04).
+
+Phase 2 metrics: conversion, average order value, repeat purchase rate, and return rate per category.
+
+## 10. Phase 3: Platform (Summary)
+
+- **Seller marketplace:** onboarding, verification, commission, payouts, and seller dashboard. Requires stricter content and product oversight (INTEGRATIONS_ID.md section 9.4).
+- **Mobile apps:** React Native with shared logic from web, or an enhanced PWA first.
+- **Loyalty:** points, member tiers, and points redemption. Requires a new module with a points ledger.
+- **Trade-in:** assessment of used devices, pickup, and store credit.
+- **Installation and repair:** partnerships with certified technicians.
+- **Expansion:** English language and Southeast Asian markets, with regulatory review for each country.
+
+Each phase 3 item requires its own PRD before work begins.
+
+## 11. Success Metrics per Phase
+
+| Phase | Main metric | Target |
+|---|---|---|
+| Soft launch | Checkout completion rate | ≥ 55% of users who add to cart |
+| Soft launch | Payment failures caused by the system | < 1% |
+| Public release (month 1) | Session-to-order conversion | ≥ 1.5% |
+| Public release (month 3) | Session-to-order conversion | ≥ 2.0% |
+| Public release (month 3) | Orders arriving within estimate | ≥ 90% |
+| Public release (month 6) | Repeat buyers within 90 days | ≥ 25% |
+| Phase 2 | Return rate | < 3% per category |
+| Phase 2 | Customer service satisfaction (CSAT) | ≥ 4.5 out of 5 |
+
+## 12. Operating Budget (Framework)
+
+These figures are indicative and must be replaced with official quotes.
+
+| Category | Components | Notes |
+|---|---|---|
+| Infrastructure | Cloud, CDN, object storage, database, Redis | Initial scale; grows with traffic. |
+| Third-party services | Payment gateway (per-transaction fees), SMS, WhatsApp (per-conversation fees), email | Charged per transaction and per message. |
+| Search | Meilisearch (self-hosted or cloud) | Cheaper at the early stage. |
+| Observability | Sentry, logs, metrics | Limit retention to control costs. |
+| Security | Penetration testing, Turnstile, WAF | Penetration test per major release and every 6 months. |
+| Legal and licensing | Consultants, notary, PSE, certifications | One-time at the start and periodic afterward. |
+| Initial inventory | Stock capital for the release 1 catalog | The largest cost; planned with the finance team. |
+| Marketing | Digital ads, influencers, and launch programs | Start with a small budget, then scale. |
+
+Cost per order (including payment fees, shipping subsidies, packaging, and CS) must be calculated from the start so margins can be monitored.
+
+## 13. Decisions Required
+
+| No | Decision | Deadline | Owner |
+|---|---|---|---|
+| 1 | Final brand name and trademark check | Week 1 | CEO and Legal |
+| 2 | Primary payment gateway | Week 3 | Finance and Engineering |
+| 3 | Which couriers are in release 1 | Week 3 | Operations |
+| 4 | Official warranty: which distributor, or store warranty only | Week 4 | Product and Legal |
+| 5 | Whether COD is in release 1 | Week 4 | Product and Finance |
+| 6 | Main warehouse location and capacity | Week 4 | Operations |
+| 7 | VAT treatment and payment admin fees | Week 5 | Finance and tax consultant |
+| 8 | First flash sale date | Week 12 | Product and Marketing |
+| 9 | Search provider (Meilisearch or OpenSearch) | Week 6 | Engineering |
+
+## 14. Final Considerations
+
+- Catalog quality and trust in product authenticity matter more than the number of SKUs. 150 verified products are better than 1,500 products with unclear origin.
+- The features that most determine release 1 success are a reliable checkout, smooth payments, and trackable delivery. Other features can wait.
+- Each later phase starts with data from the previous phase, not with assumptions.

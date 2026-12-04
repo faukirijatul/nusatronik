@@ -1,0 +1,6 @@
+{
+  "name": "@nusatronik/shared",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Design tokens, types, Zod schemas, and IDR money utilities"
+}

@@ -1,0 +1,6 @@
+{
+  "name": "@nusatronik/frontend-admin",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Internal admin panel (Next.js)"
+}
