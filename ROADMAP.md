@@ -152,7 +152,8 @@ Non-engineering work (legal, tax, catalog content, warehouse, and customer succe
 A feature is considered done when:
 
 - [ ] Pull request is merged after CI passes (solo maintainer, no second reviewer).
-- [ ] Unit and integration tests pass. Coverage meets the module standard.
+- [ ] Every new feature ships with its own tests in the same pull request. Backend uses Jest and frontend uses its test runner. Tests cover the new behavior and its edge cases, not only the happy path.
+- [ ] Unit and integration tests pass in CI. Coverage meets the module standard.
 - [ ] E2E tests for the main flow pass in CI.
 - [ ] Follows DESIGN_SYSTEM.md (tokens, components, accessibility).
 - [ ] Text is in Indonesian and follows the microcopy guidelines.
