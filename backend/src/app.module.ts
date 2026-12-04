@@ -2,6 +2,9 @@ import { Module } from '@nestjs/common';
 import { LoggerModule } from 'nestjs-pino';
 import { AppController } from './app.controller';
 import { MetricsController } from './observability/metrics.controller';
+import { CatalogModule } from './modules/catalog/catalog.module';
+import { IdentityModule } from './modules/identity/identity.module';
+import { InventoryModule } from './modules/inventory/inventory.module';
 
 @Module({
   imports: [
@@ -14,6 +17,9 @@ import { MetricsController } from './observability/metrics.controller';
         },
       },
     }),
+    IdentityModule,
+    CatalogModule,
+    InventoryModule,
   ],
   controllers: [AppController, MetricsController],
 })
