@@ -6,12 +6,14 @@ import { Logger } from 'nestjs-pino';
 import { AppModule } from './app.module';
 import { httpMetricsMiddleware } from './observability/metrics';
 import { SentryExceptionFilter } from './observability/sentry-exception.filter';
+import { setupSwagger } from './docs/swagger';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule, { bufferLogs: true });
   app.useLogger(app.get(Logger));
   app.useGlobalFilters(new SentryExceptionFilter(app.get(HttpAdapterHost).httpAdapter));
   app.use(httpMetricsMiddleware);
+  setupSwagger(app);
   await app.listen(process.env.PORT ?? 3000, '0.0.0.0');
 }
 
