@@ -33,7 +33,7 @@ Each phase ends with a **gate** that must be passed before the next phase starts
 ### Weeks 2–4: Infrastructure
 - [x] Monorepo with pnpm workspaces (`backend`, `frontend-storefront`, `frontend-admin`, `shared`, `infra`, `docs`).
 - [x] CI pipeline with GitHub Actions (install, lint, build, test).
-- [ ] CD and `dev` and `staging` environments. **Blocked:** the workflow is merged, but there is no backend code to deploy yet.
+- [ ] CD and `dev` and `staging` environments. **Pending:** the workflow and backend skeleton are merged. The first deploy to `dev` is not verified yet.
 - [x] Terraform for networking, databases, Redis, object storage, and CDN. Covers the free-tier stack for `dev` and `staging` in `infra/terraform` (database, Redis, object storage, and backend hosting). CDN and networking come from the platforms. Not applied yet.
 - Basic observability: logs, metrics, and Sentry.
 - Domain setup, TLS certificates, and email (SPF, DKIM, DMARC).
