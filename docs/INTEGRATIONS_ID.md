@@ -11,7 +11,7 @@ Version: 1.0 · Status: Draft · Note: this document is not legal or tax advice.
 | Instant couriers | GoSend | GrabExpress | Partner onboarding |
 | WhatsApp messages | WhatsApp Cloud API direct from Meta (pay per message, no subscription, no BSP fee) | SMS gateway | Business number verification |
 | Transactional email | Amazon SES (Asia Pacific region) | Local SMTP provider | Ready |
-| Login OTP email | Brevo transactional API (free plan, HTTP API, no subscription) | Amazon SES | Sender address verification |
+| Login OTP email | Nodemailer over SMTP (Gmail for early stage, no domain needed) | Amazon SES or another SMTP provider | Gmail app password |
 | SMS OTP | Registered official SMS provider | Second backup | Ready |
 | Social login | Google Sign-In | — | Ready |
 | Anti-bot | Cloudflare Turnstile | — | Ready |
@@ -169,7 +169,7 @@ Example templates to be approved:
 
 ### 4.2 Email
 
-- Login OTP codes are sent through the **Brevo transactional API** (free plan, no credit card, no subscription). The sender address must be verified in Brevo. Secrets: `BREVO_API_KEY`, `OTP_SENDER_EMAIL`, `OTP_SENDER_NAME`.
+- Login OTP codes are sent through **Nodemailer over SMTP**. Early stage uses Gmail SMTP with an app password, which needs no domain. Gmail has a daily send limit, so move to a transactional SMTP provider with a verified domain before launch. Secrets: `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `OTP_SENDER_EMAIL`, `OTP_SENDER_NAME`.
 - Sender domain: `mail.nusatronik.id`, with valid SPF, DKIM, and DMARC.
 - Transactional email is separated from promotional email, with a different subdomain or sender address.
 - Every promotional email includes an unsubscribe link.
@@ -182,7 +182,7 @@ Example templates to be approved:
 
 ## 5. Login and Identity
 
-- Login with email OTP (Brevo) and Google Sign-In for convenience.
+- Login with email OTP (SMTP) and Google Sign-In for convenience.
 - Phone verification for COD is not decided yet. It is not part of login.
 - Login with NIK (national ID number) is not required in release 1. NIK is only requested for invoices or specific needs, with explicit consent.
 - Phone numbers are displayed as `+62` in the system and as `08xx` in the user interface.
