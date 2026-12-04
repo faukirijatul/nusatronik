@@ -225,7 +225,7 @@ These figures are indicative and must be replaced with official quotes.
 | Category | Components | Notes |
 |---|---|---|
 | Infrastructure | Cloud, CDN, object storage, database, Redis | Initial scale; grows with traffic. |
-| Third-party services | Payment gateway (per-transaction fees), SMS, WhatsApp (per-conversation fees), email | Charged per transaction and per message. |
+| Third-party services | Payment gateway (per-transaction fees), SMS, WhatsApp Cloud API direct from Meta (per-message fees by category, no platform fee), email | Charged per transaction and per message. |
 | Search | Meilisearch (self-hosted or cloud) | Cheaper at the early stage. |
 | Observability | Sentry, logs, metrics | Limit retention to control costs. |
 | Security | Penetration testing, Turnstile, WAF | Penetration test per major release and every 6 months. |
