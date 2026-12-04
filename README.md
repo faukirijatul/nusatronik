@@ -74,6 +74,19 @@ pnpm --filter backend start
 
 In Render, set the same variables in the service's Environment tab instead of using a `.env` file.
 
+### Backend API docs and tests
+
+- Swagger UI runs at `http://localhost:3000/docs` while the backend is running. The OpenAPI JSON is at `/docs-json`.
+- `/metrics` is hidden from Swagger because it is for Prometheus, not for API consumers.
+- Run the backend tests with Jest:
+
+```bash
+pnpm --filter backend test
+```
+
+- Test files live in `backend/test/` and end with `-spec.ts`. They are not part of the `tsc` build.
+- Jest uses `@swc/jest` because `ts-jest` does not support TypeScript 7.
+
 ## Conventions
 
 - Branching and pull request flow: see [docs/BRANCHING.md](./docs/BRANCHING.md).
