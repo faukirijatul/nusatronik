@@ -26,7 +26,7 @@ export interface CatalogActor {
 
 type Tx = Prisma.TransactionClient;
 
-const VERSION_CONFLICT = 'Data varian sudah diubah. Muat ulang lalu coba lagi.';
+const VERSION_CONFLICT = 'Variant data has changed. Reload and try again.';
 const MAX_ATTRIBUTES_PER_PRODUCT = 100;
 
 @Injectable()
@@ -44,7 +44,7 @@ export class AdminCatalogService {
     const isVisible = v.optionalBoolean(body, 'is_visible');
     const filterSchema = optionalFilterSchema(body);
 
-    return this.write('Slug kategori sudah digunakan.', async (tx) => {
+    return this.write('Category slug is already in use.', async (tx) => {
       if (parentId) await assertParentCategory(tx, parentId, undefined);
 
       const category = await tx.category.create({
@@ -74,9 +74,9 @@ export class AdminCatalogService {
     const isVisible = v.optionalBoolean(body, 'is_visible');
     const filterSchema = optionalFilterSchema(body);
 
-    return this.write('Slug kategori sudah digunakan.', async (tx) => {
+    return this.write('Category slug is already in use.', async (tx) => {
       const current = await tx.category.findUnique({ where: { id } });
-      if (!current) throw notFound('Kategori');
+      if (!current) throw notFound('Category');
       if (parentId) await assertParentCategory(tx, parentId, id);
 
       const updated = await tx.category.update({
@@ -103,14 +103,14 @@ export class AdminCatalogService {
 
   async createAttributeDefinition(body: Body, actor: CatalogActor) {
     const key = v.optionalKey(body, 'key');
-    if (key === undefined) throw validationError('key', 'key wajib diisi.');
+    if (key === undefined) throw validationError('key', 'key is required.');
     const label = v.requiredString(body, 'label', 120);
     const valueType = v.requiredEnum(body, 'value_type', Object.values(AttributeValueType));
     const unit = v.optionalString(body, 'unit', 20);
     const isFilterable = v.optionalBoolean(body, 'is_filterable');
     const sortOrder = v.optionalInt(body, 'sort_order', 0, 10000);
 
-    return this.write('Atribut dengan key ini sudah ada.', async (tx) => {
+    return this.write('An attribute with this key already exists.', async (tx) => {
       const definition = await tx.attributeDefinition.create({
         data: {
           key,
@@ -136,7 +136,7 @@ export class AdminCatalogService {
     const brandId = requiredField(input.brandId, 'brand_id');
     const categoryIds = requiredField(input.categoryIds, 'category_ids');
 
-    return this.write('Slug produk sudah digunakan.', async (tx) => {
+    return this.write('Product slug is already in use.', async (tx) => {
       await assertBrand(tx, brandId);
       await assertCategories(tx, categoryIds);
 
@@ -168,7 +168,7 @@ export class AdminCatalogService {
     assertStatusNotProvided(body);
     const input = parseProductInput(body);
 
-    return this.write('Slug produk sudah digunakan.', async (tx) => {
+    return this.write('Product slug is already in use.', async (tx) => {
       const before = await this.loadProduct(tx, id);
       if (input.brandId) await assertBrand(tx, input.brandId);
       if (input.categoryIds) await assertCategories(tx, input.categoryIds);
@@ -204,13 +204,13 @@ export class AdminCatalogService {
   async publishProduct(id: string, actor: CatalogActor) {
     return this.write(undefined, async (tx) => {
       const product = await this.loadProduct(tx, id);
-      if (product.status === ProductStatus.ACTIVE) throw conflict('Produk sudah aktif.');
+      if (product.status === ProductStatus.ACTIVE) throw conflict('Product is already active.');
 
       const missing = incompleteReasons(product);
       if (missing.length > 0) {
         throw unprocessable(
           'PRODUCT_INCOMPLETE',
-          'Produk belum lengkap untuk dipublikasikan.',
+          'Product is incomplete and cannot be published.',
           missing,
         );
       }
@@ -231,7 +231,7 @@ export class AdminCatalogService {
   async archiveProduct(id: string, actor: CatalogActor) {
     return this.write(undefined, async (tx) => {
       const before = await this.loadProduct(tx, id);
-      if (before.status === ProductStatus.ARCHIVED) throw conflict('Produk sudah diarsipkan.');
+      if (before.status === ProductStatus.ARCHIVED) throw conflict('Product is already archived.');
 
       await tx.product.update({ where: { id }, data: { status: ProductStatus.ARCHIVED } });
       const after = await this.loadProduct(tx, id);
@@ -249,17 +249,17 @@ export class AdminCatalogService {
     if (!Array.isArray(items) || items.length > MAX_ATTRIBUTES_PER_PRODUCT) {
       throw validationError(
         'attributes',
-        `attributes harus berupa daftar dengan maksimal ${MAX_ATTRIBUTES_PER_PRODUCT} item.`,
+        `attributes must be a list with at most ${MAX_ATTRIBUTES_PER_PRODUCT} items.`,
       );
     }
     const inputs = items.map((item, index) => {
       const entry = v.parseBody(item);
       const key = v.optionalKey(entry, 'key');
-      if (key === undefined) throw validationError(`attributes[${index}].key`, 'key wajib diisi.');
+      if (key === undefined) throw validationError(`attributes[${index}].key`, 'key is required.');
       return { key, value: entry.value, unit: v.optionalString(entry, 'unit', 20) };
     });
     if (new Set(inputs.map((input) => input.key)).size !== inputs.length) {
-      throw validationError('attributes', 'Atribut tidak boleh duplikat.');
+      throw validationError('attributes', 'Attributes must not contain duplicates.');
     }
 
     return this.write(undefined, async (tx) => {
@@ -276,7 +276,7 @@ export class AdminCatalogService {
         if (!definition) {
           throw validationError(
             `attributes[${index}].key`,
-            `Atribut ${input.key} tidak ditemukan.`,
+            `Attribute ${input.key} was not found.`,
           );
         }
         const isNumber = definition.valueType === AttributeValueType.NUMBER;
@@ -289,8 +289,8 @@ export class AdminCatalogService {
           throw validationError(
             `attributes[${index}].value`,
             isNumber
-              ? `Nilai ${input.key} harus berupa angka.`
-              : `Nilai ${input.key} harus berupa teks.`,
+              ? `Value for ${input.key} must be a number.`
+              : `Value for ${input.key} must be text.`,
           );
         }
         return {
@@ -324,7 +324,7 @@ export class AdminCatalogService {
     assertPricing(price, input.compareAtPrice ?? null);
     assertOrderQuantities(input.minOrderQty ?? 1, input.maxOrderQty ?? null);
 
-    return this.write('SKU sudah digunakan.', async (tx) => {
+    return this.write('SKU is already in use.', async (tx) => {
       await this.loadProduct(tx, productId);
 
       const variant = await tx.variant.create({
@@ -357,12 +357,12 @@ export class AdminCatalogService {
     const version = v.requiredInt(body, 'version', 1, Number.MAX_SAFE_INTEGER);
     const input = parseVariantInput(body);
 
-    return this.write('SKU sudah digunakan.', async (tx) => {
+    return this.write('SKU is already in use.', async (tx) => {
       const current = await tx.variant.findUnique({
         where: { id },
         include: { product: { select: { deletedAt: true } } },
       });
-      if (!current || current.product.deletedAt) throw notFound('Varian');
+      if (!current || current.product.deletedAt) throw notFound('Variant');
       if (current.version !== version) throw conflict(VERSION_CONFLICT);
 
       const price = input.price ?? current.price;
@@ -436,7 +436,7 @@ export class AdminCatalogService {
           select: { id: true },
         });
         if (!variant) {
-          throw validationError('variant_id', 'Varian tidak ditemukan pada produk ini.');
+          throw validationError('variant_id', 'Variant was not found on this product.');
         }
       }
       if (isPrimary) {
@@ -470,7 +470,7 @@ export class AdminCatalogService {
         where: { id },
         include: { product: { select: { deletedAt: true } } },
       });
-      if (!image || image.product.deletedAt) throw notFound('Gambar');
+      if (!image || image.product.deletedAt) throw notFound('Image');
 
       await tx.productImage.delete({ where: { id } });
       await audit(tx, actor, 'product_image.delete', 'product_image', id, { before: image });
@@ -483,7 +483,7 @@ export class AdminCatalogService {
       where: { id, deletedAt: null },
       include: productDetailInclude,
     });
-    if (!product) throw notFound('Produk');
+    if (!product) throw notFound('Product');
     return product;
   }
 
@@ -536,12 +536,12 @@ function toJson(value: unknown): Prisma.InputJsonObject {
 // Keeps the parent chain free of cycles and makes sure the parent exists.
 async function assertParentCategory(tx: Tx, parentId: string, categoryId: string | undefined) {
   const parent = await tx.category.findUnique({ where: { id: parentId }, select: { id: true } });
-  if (!parent) throw validationError('parent_id', 'Kategori induk tidak ditemukan.');
+  if (!parent) throw validationError('parent_id', 'Parent category was not found.');
 
   let ancestorId: string | null = parentId;
   for (let depth = 0; ancestorId && depth < 100; depth += 1) {
     if (ancestorId === categoryId) {
-      throw validationError('parent_id', 'Kategori induk tidak boleh berupa turunannya sendiri.');
+      throw validationError('parent_id', 'Parent category cannot be one of its own descendants.');
     }
     const ancestor: { parentId: string | null } | null = await tx.category.findUnique({
       where: { id: ancestorId },
@@ -553,13 +553,13 @@ async function assertParentCategory(tx: Tx, parentId: string, categoryId: string
 
 async function assertBrand(tx: Tx, brandId: string): Promise<void> {
   const brand = await tx.brand.findUnique({ where: { id: brandId }, select: { id: true } });
-  if (!brand) throw validationError('brand_id', 'Brand tidak ditemukan.');
+  if (!brand) throw validationError('brand_id', 'Brand was not found.');
 }
 
 async function assertCategories(tx: Tx, categoryIds: string[]): Promise<void> {
   const found = await tx.category.count({ where: { id: { in: categoryIds } } });
   if (found !== categoryIds.length)
-    throw validationError('category_ids', 'Kategori tidak ditemukan.');
+    throw validationError('category_ids', 'Category was not found.');
 }
 
 // The first category is the primary one.
@@ -570,23 +570,26 @@ function categoryLinks(categoryIds: string[]) {
 function incompleteReasons(product: ProductDetail) {
   const reasons: { field: string; message: string }[] = [];
   if (!product.variants.some((variant) => variant.isActive)) {
-    reasons.push({ field: 'variants', message: 'Minimal satu varian aktif diperlukan.' });
+    reasons.push({ field: 'variants', message: 'At least one active variant is required.' });
   }
   if (product.images.length === 0) {
-    reasons.push({ field: 'images', message: 'Minimal satu gambar diperlukan.' });
+    reasons.push({ field: 'images', message: 'At least one image is required.' });
   }
   if (product.productCategories.length === 0) {
-    reasons.push({ field: 'category_ids', message: 'Minimal satu kategori diperlukan.' });
+    reasons.push({ field: 'category_ids', message: 'At least one category is required.' });
   }
   if (product.warrantyType === WarrantyType.NONE) {
-    reasons.push({ field: 'warranty_type', message: 'Jenis garansi wajib diisi.' });
+    reasons.push({ field: 'warranty_type', message: 'Warranty type is required.' });
   }
   return reasons;
 }
 
 function assertStatusNotProvided(body: Body): void {
   if (body.status !== undefined) {
-    throw validationError('status', 'Status produk diubah lewat endpoint publish atau archive.');
+    throw validationError(
+      'status',
+      'Product status can only be changed through the publish or archive endpoints.',
+    );
   }
 }
 
@@ -626,21 +629,15 @@ function parseVariantInput(body: Body) {
 }
 
 function assertPricing(price: bigint, compareAtPrice: bigint | null): void {
-  if (price <= 0n) throw validationError('price', 'price harus lebih dari 0.');
+  if (price <= 0n) throw validationError('price', 'price must be greater than 0.');
   if (compareAtPrice !== null && compareAtPrice < price) {
-    throw validationError(
-      'compare_at_price',
-      'compare_at_price tidak boleh lebih kecil dari price.',
-    );
+    throw validationError('compare_at_price', 'compare_at_price must not be less than price.');
   }
 }
 
 function assertOrderQuantities(minOrderQty: number, maxOrderQty: number | null): void {
   if (maxOrderQty !== null && maxOrderQty < minOrderQty) {
-    throw validationError(
-      'max_order_qty',
-      'max_order_qty tidak boleh lebih kecil dari min_order_qty.',
-    );
+    throw validationError('max_order_qty', 'max_order_qty must not be less than min_order_qty.');
   }
 }
 
@@ -648,17 +645,17 @@ function optionalFilterSchema(body: Body): Prisma.InputJsonArray | undefined {
   const value = body.filter_schema;
   if (value === undefined) return undefined;
   if (!Array.isArray(value))
-    throw validationError('filter_schema', 'filter_schema harus berupa daftar.');
+    throw validationError('filter_schema', 'filter_schema must be a list.');
   return value as Prisma.InputJsonArray;
 }
 
 // For updates: `null` means the caller tried to clear a required field.
 function notNull<T>(value: T | null | undefined, field: string): T | undefined {
-  if (value === null) throw validationError(field, `${field} wajib diisi.`);
+  if (value === null) throw validationError(field, `${field} is required.`);
   return value ?? undefined;
 }
 
 function requiredField<T>(value: T | null | undefined, field: string): T {
-  if (value === undefined || value === null) throw validationError(field, `${field} wajib diisi.`);
+  if (value === undefined || value === null) throw validationError(field, `${field} is required.`);
   return value;
 }

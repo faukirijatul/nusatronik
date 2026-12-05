@@ -19,7 +19,7 @@ export class GoogleAuthService {
     if (!clientId) throw new Error('GOOGLE_CLIENT_ID is not set');
 
     const response = await fetch(`${TOKENINFO_URL}?id_token=${encodeURIComponent(idToken)}`);
-    if (!response.ok) throw unauthorized('Token Google tidak valid.');
+    if (!response.ok) throw unauthorized('Google token is invalid.');
 
     const info = (await response.json()) as Record<string, unknown>;
     const expiresAt = Number(info.exp) * 1000;
@@ -33,7 +33,7 @@ export class GoogleAuthService {
       typeof info.email !== 'string' ||
       !(expiresAt > now.getTime())
     ) {
-      throw unauthorized('Token Google tidak valid.');
+      throw unauthorized('Google token is invalid.');
     }
 
     return {

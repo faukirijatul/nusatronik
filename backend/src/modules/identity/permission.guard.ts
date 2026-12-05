@@ -58,7 +58,7 @@ export class PermissionGuard implements CanActivate {
       select: { code: true },
     });
     if (granted.length !== required.length) {
-      throw forbidden('Anda tidak punya izin untuk melakukan tindakan ini.');
+      throw forbidden('You do not have permission to perform this action.');
     }
 
     (request as AuthenticatedRequest).user = user;

@@ -110,6 +110,11 @@ In Render, set the same variables in the service's Environment tab instead of us
 ### Backend API docs and tests
 
 - Swagger UI runs at `http://localhost:3000/docs` while the backend is running. The OpenAPI JSON is at `/docs-json`.
+- To call protected endpoints from Swagger UI:
+  1. Call `POST /auth/otp/request` with your email, then `POST /auth/otp/verify` with `otp_id` and the 6-digit code.
+  2. Copy `access_token` from the response body.
+  3. Click **Authorize**, paste the token into the `bearer` field (without the `Bearer ` prefix), then click **Authorize** again.
+  The token is kept after a page reload. The `refresh_token` cookie is set by the browser and needs no manual input.
 - `/metrics` is hidden from Swagger because it is for Prometheus, not for API consumers.
 - Run the backend tests with Jest:
 
