@@ -40,9 +40,11 @@ Each phase ends with a **gate** that must be passed before the next phase starts
 
 ### Application Foundation
 - [x] Core API skeleton with `identity`, `catalog`, and `inventory` modules, registered in `backend/src/modules`.
+- [x] Swagger UI for the backend API, generated from code with `@nestjs/swagger` in `backend/src/docs/swagger.ts`. The UI is served at `/docs` and the OpenAPI JSON at `/docs-json`. `/metrics` is hidden from the spec because it is for Prometheus, not for API consumers, and an e2e test asserts that `/docs` returns 200 (PR #43).
+  - Every step below that touches the API updates the spec in the same pull request: annotate controllers, endpoints, DTOs, auth requirements, and error responses with `@ApiTags`, `@ApiOperation`, and `@ApiProperty`, so `/docs` never drifts from the code.
 - [x] Initial database migrations (DATABASE.md) and master data seeds (regions, couriers, roles).
 - [x] Base UI component library (Button, Input, Card, Badge) per DESIGN_SYSTEM.md, located in `shared/ui`.
-- [x] OTP authentication and Google Sign-In.
+- [x] OTP authentication and Google Sign-In. The `/auth` endpoints are annotated with `@ApiTags`, so they show up in Swagger at `/docs`.
   - Progress (Dec 2026): backend done. Email OTP is sent through Resend (`mail.fauki.com`), replacing SMTP, which was blocked on the dev network (PR #68, merged to `dev`). Verified locally: Resend OTP send and verify, and Google Sign-In. Verified on staging (`https://nusatronik-api.fauki.com`): health check, OTP request and verify, refresh cookie, and Google Sign-In (`POST /auth/google` returns 201). Staging needed `JWT_PRIVATE_KEY` set as one line with `\n` escapes and no surrounding quotes, and the key was rotated after it was exposed in chat.
 
 **Gate 0:** staging environment running, login working, and payment gateway contract signed.
@@ -161,7 +163,7 @@ A feature is considered done when:
 - [ ] No new errors in Sentry in staging for 24 hours.
 - [ ] Logs and metrics are available for the feature.
 - [ ] Audit events are recorded for sensitive actions.
-- [ ] API or module documentation is updated (API.md, DATABASE.md).
+- [ ] API or module documentation is updated (API.md, DATABASE.md), and the Swagger spec at `/docs` matches every endpoint, DTO, and error response the pull request adds or changes.
 - [ ] QA tested in staging.
 - [ ] Owner approves against the acceptance criteria in the PRD.
 
