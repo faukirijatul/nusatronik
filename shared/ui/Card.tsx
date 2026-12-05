@@ -7,5 +7,7 @@ export interface CardProps extends HTMLAttributes<HTMLDivElement> {
 }
 
 export function Card({ interactive = false, className, ...rest }: CardProps) {
-  return <div {...rest} className={cx('nst-card', interactive && 'nst-card--interactive', className)} />;
+  return (
+    <div {...rest} className={cx('nst-card', interactive && 'nst-card--interactive', className)} />
+  );
 }

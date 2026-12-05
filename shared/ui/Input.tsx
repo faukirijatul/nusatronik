@@ -27,7 +27,11 @@ export function Input({ label, error, hint, id, ...rest }: InputProps) {
         aria-describedby={message ? messageId : undefined}
       />
       {message && (
-        <p id={messageId} className={error ? 'nst-field__error' : 'nst-field__hint'} role={error ? 'alert' : undefined}>
+        <p
+          id={messageId}
+          className={error ? 'nst-field__error' : 'nst-field__hint'}
+          role={error ? 'alert' : undefined}
+        >
           {message}
         </p>
       )}

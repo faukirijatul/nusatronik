@@ -55,14 +55,19 @@ export async function seedRegions(prisma: PrismaClient, sql: string): Promise<vo
       await prisma.region.createMany({ data: data.slice(i, i + BATCH_SIZE), skipDuplicates: true });
     }
 
-    const stored = await prisma.region.findMany({ where: { level }, select: { id: true, code: true } });
+    const stored = await prisma.region.findMany({
+      where: { level },
+      select: { id: true, code: true },
+    });
     parentIds = new Map(stored.map((region) => [region.code, region.id]));
   }
 
   for (const [level, expected] of Object.entries(EXPECTED_COUNTS)) {
     const count = await prisma.region.count({ where: { level: Number(level) } });
     if (count !== expected) {
-      throw new Error(`Region level ${level} in database: expected ${expected} rows, found ${count}`);
+      throw new Error(
+        `Region level ${level} in database: expected ${expected} rows, found ${count}`,
+      );
     }
   }
 }
