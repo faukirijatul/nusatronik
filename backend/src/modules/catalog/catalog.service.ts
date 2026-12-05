@@ -49,7 +49,7 @@ export class CatalogService {
       where: { slug, isVisible: true },
       select: { ...categorySelect, filterSchema: true },
     });
-    if (!category) throw notFound('Kategori');
+    if (!category) throw notFound('Category');
 
     const children = await this.prisma.category.findMany({
       where: { parentId: category.id, isVisible: true },
@@ -72,7 +72,7 @@ export class CatalogService {
         variants: { where: { isActive: true }, orderBy: { sku: 'asc' } },
       },
     });
-    if (!product) throw notFound('Produk');
+    if (!product) throw notFound('Product');
     return presentProduct(product);
   }
 }
