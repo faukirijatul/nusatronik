@@ -139,7 +139,7 @@ Priority: **P0** = required for release 1, **P1** = 3 months, **P2** = after sta
 | ID | Feature | Priority | Description |
 |---|---|---|---|
 | CHK-01 | Guest checkout | P0 | No account required. Option to create an account after payment. |
-| CHK-02 | Login or sign up | P0 | Email, phone number (WhatsApp or SMS OTP), and Google Sign-In. |
+| CHK-02 | Login or sign up | P0 | Email OTP and Google Sign-In. |
 | CHK-03 | Shipping address | P0 | Choose a saved address or enter a new one. Autocomplete for district and postal code. |
 | CHK-04 | Courier selection | P0 | List of couriers with price, estimate, and "Fastest" / "Cheapest" labels. |
 | CHK-05 | Instant delivery | P1 | Instant couriers (GoSend, GrabExpress) in selected areas of Greater Jakarta and major cities. |
@@ -183,7 +183,7 @@ Priority: **P0** = required for release 1, **P1** = 3 months, **P2** = after sta
 
 | ID | Feature | Priority | Description |
 |---|---|---|---|
-| ACC-01 | Sign up and login | P0 | Email + password, WhatsApp OTP, Google Sign-In. |
+| ACC-01 | Sign up and login | P0 | Email OTP and Google Sign-In. |
 | ACC-02 | Profile | P0 | Name, email, phone number, birth date (optional), and photo. |
 | ACC-03 | Address book | P0 | Up to 10 addresses with one default. |
 | ACC-04 | Order history | P0 | List of orders with status, filters, and "buy again" button. |
