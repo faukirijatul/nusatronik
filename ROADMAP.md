@@ -42,8 +42,8 @@ Each phase ends with a **gate** that must be passed before the next phase starts
 - [x] Core API skeleton with `identity`, `catalog`, and `inventory` modules, registered in `backend/src/modules`.
 - [x] Initial database migrations (DATABASE.md) and master data seeds (regions, couriers, roles).
 - [x] Base UI component library (Button, Input, Card, Badge) per DESIGN_SYSTEM.md, located in `shared/ui`.
-- OTP authentication and Google Sign-In.
-  - Progress (Dec 2026): backend done and merged to `dev`. Local DB and OTP verify flow tested locally. Email delivery is switched from SMTP to Resend (branch `feature/resend-otp`, not yet merged); it is pending a verified Resend domain and a live send test, because SMTP was blocked on the dev network. Google Sign-In verified locally (`POST /auth/google` returns 201 after the local origin was added to the OAuth client). Resend OTP send and verify verified locally with a live email. Pending: SMTP removal is merged in this branch only, and end-to-end testing on staging (Render env vars, `nusatronik-api.fauki.com` custom domain, and the staging CORS origins). The checkbox stays unchecked until staging passes.
+- [x] OTP authentication and Google Sign-In.
+  - Progress (Dec 2026): backend done. Email OTP is sent through Resend (`mail.fauki.com`), replacing SMTP, which was blocked on the dev network (PR #68, merged to `dev`). Verified locally: Resend OTP send and verify, and Google Sign-In. Verified on staging (`https://nusatronik-api.fauki.com`): health check, OTP request and verify, refresh cookie, and Google Sign-In (`POST /auth/google` returns 201). Staging needed `JWT_PRIVATE_KEY` set as one line with `\n` escapes and no surrounding quotes, and the key was rotated after it was exposed in chat.
 
 **Gate 0:** staging environment running, login working, and payment gateway contract signed.
 
