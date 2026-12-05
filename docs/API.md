@@ -184,7 +184,9 @@ Example item in a list:
 
 `GET /products/{slug}`
 
-Response contains: product data, variants with price and stock per variant, gallery, specification attributes, warranty policy, rating summary, and related products.
+Response contains: product data, active variants with price per variant, gallery, and specification attributes. Warranty policy is included.
+
+Not yet included: the stock summary, rating summary, and related products. These are planned.
 
 Note: the stock shown is a summary (`AVAILABLE`, `LOW_STOCK`, `OUT_OF_STOCK`) for public display. Exact stock counts are not sent to public clients, except when fewer than 5 units remain ("X units left").
 
@@ -570,17 +572,25 @@ All admin endpoints are under `/admin/v1/...` and can only be accessed with a to
 
 ### 17.1 Catalog
 
+Every write below requires the `product.write` permission. Request and response bodies use snake_case, and responses are wrapped in `data`.
+
 | Method | Path | Description |
 |---|---|---|
-| GET | `/admin/v1/products?status=DRAFT&q=...` | Product list with filters. |
-| POST | `/admin/v1/products` | Create a product. |
-| PATCH | `/admin/v1/products/{id}` | Update a product. |
-| POST | `/admin/v1/products/{id}/publish` | Publish. Validates completeness: images, price, warranty, and category. |
+| POST | `/admin/v1/categories` | Create a category. |
+| PATCH | `/admin/v1/categories/{id}` | Update a category. Parent changes that would create a cycle are rejected. |
+| POST | `/admin/v1/attribute-definitions` | Create an attribute definition (filter and spec value types). |
+| POST | `/admin/v1/products` | Create a product in `DRAFT` status. |
+| PATCH | `/admin/v1/products/{id}` | Update a product. `category_ids` replaces the category list, and the first ID is the primary category. |
+| PUT | `/admin/v1/products/{id}/attributes` | Replace all attribute values. Each value must match its definition type. |
+| POST | `/admin/v1/products/{id}/publish` | Publish. Validates completeness: at least one active variant, an image, a category, and a warranty type other than `NONE`. Returns 422 `PRODUCT_INCOMPLETE` with the reasons. |
 | POST | `/admin/v1/products/{id}/archive` | Archive. |
 | POST | `/admin/v1/products/{id}/variants` | Add a variant. |
-| PATCH | `/admin/v1/variants/{id}` | Update price, weight, or variant data. |
-| POST | `/admin/v1/imports/products` | Import CSV or XLSX. Returns `job_id`. |
-| GET | `/admin/v1/imports/{job_id}` | Import status and error report. |
+| PATCH | `/admin/v1/variants/{id}` | Update a variant. `version` is required. A stale version returns 409. A price change is recorded in `price_history`. |
+| POST | `/admin/v1/products/{id}/images` | Add an image. The URL must be `https`. `variant_id` is optional. |
+| DELETE | `/admin/v1/images/{id}` | Delete an image. |
+| GET | `/admin/v1/products?status=DRAFT&q=...` | Product list with filters. Planned, not yet implemented. |
+| POST | `/admin/v1/imports/products` | Import CSV or XLSX. Returns `job_id`. Planned, not yet implemented. |
+| GET | `/admin/v1/imports/{job_id}` | Import status and error report. Planned, not yet implemented. |
 
 ### 17.2 Inventory
 

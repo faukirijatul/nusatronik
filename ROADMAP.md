@@ -55,7 +55,7 @@ Divided into four main sprints with clear themes. Each sprint lasts 3 weeks.
 
 ### Sprint 1 — Catalog and Search
 
-- Complete `catalog` module: categories, products, variants, images, attributes.
+- [x] Complete `catalog` module: categories, products, variants, images, attributes. Backend only. Admin writes live under `/admin/v1` and require `product.write`. Brand CRUD, public product lists, and search are separate bullets.
 - Bulk product import via CSV or XLSX with error reports.
 - Category pages with filters and sorting (CAT-01 to CAT-04).
 - Meilisearch integration and autocomplete search (NAV-03, CAT-06).
