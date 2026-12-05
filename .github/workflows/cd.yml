@@ -36,13 +36,20 @@ jobs:
       - name: Build
         run: pnpm build
 
-      - name: Deploy backend to Render
+      - name: Deploy to Render
         env:
-          RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+          BACKEND_HOOK: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+          STOREFRONT_HOOK: ${{ secrets.RENDER_STOREFRONT_DEPLOY_HOOK_URL }}
+          ADMIN_HOOK: ${{ secrets.RENDER_ADMIN_DEPLOY_HOOK_URL }}
         run: |
-          if [ -z "$RENDER_DEPLOY_HOOK_URL" ]; then
-            echo "::error::RENDER_DEPLOY_HOOK_URL secret is not set for environment '${{ github.ref_name }}'."
-            exit 1
-          fi
-          curl --fail --silent --show-error -X POST "$RENDER_DEPLOY_HOOK_URL"
-          echo "Render deploy triggered for ${{ github.ref_name }}"
+          for pair in "backend:BACKEND_HOOK" "storefront:STOREFRONT_HOOK" "admin:ADMIN_HOOK"; do
+            name="${pair%%:*}"
+            secret="${pair#*:}"
+            url="$(printenv "$secret")"
+            if [ -z "$url" ]; then
+              echo "::error::$secret is not set for environment '${{ github.ref_name }}'."
+              exit 1
+            fi
+            curl --fail --silent --show-error -X POST "$url"
+            echo "Render $name deploy triggered for ${{ github.ref_name }}"
+          done
