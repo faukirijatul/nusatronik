@@ -36,7 +36,7 @@ Each phase ends with a **gate** that must be passed before the next phase starts
 - [x] CD and `dev` and `staging` environments. Pushes to `dev` and `staging` deploy the backend to Render. Both health endpoints return 200.
 - [x] Terraform for networking, databases, Redis, object storage, and CDN. Covers the free-tier stack for `dev` and `staging` in `infra/terraform` (database, Redis, object storage, and backend hosting). CDN and networking come from the platforms. Applied for `dev` and `staging`.
 - [x] Basic observability: logs, metrics, and Sentry. Structured JSON logs with `nestjs-pino`, Prometheus metrics at `/metrics`, and Sentry error reporting that is enabled when `SENTRY_DSN` is set.
-- Domain setup, TLS certificates, and email (SPF, DKIM, DMARC).
+- [x] Domain setup, TLS certificates, and email (SPF, DKIM, DMARC). Staging is treated as production for now. `nusatronik.fauki.com` and `nusatronik-api.fauki.com` serve valid TLS certificates from Render. Sender `mail.fauki.com` has SPF and DKIM (`resend._domainkey`) records through Resend, and `_dmarc.fauki.com` has a DMARC record with `p=none`. Move DMARC to `quarantine` or `reject` later.
 
 ### Application Foundation
 - [x] Core API skeleton with `identity`, `catalog`, and `inventory` modules, registered in `backend/src/modules`.
