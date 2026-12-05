@@ -17,5 +17,6 @@ import { TokenService } from './token.service';
     // Without a Resend API key, OTP codes are only logged (local development).
     { provide: OTP_SENDER, useFactory: () => ResendOtpSender.fromEnv() ?? new LogOtpSender() },
   ],
+  exports: [TokenService],
 })
 export class IdentityModule {}
