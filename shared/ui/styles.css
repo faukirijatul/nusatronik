@@ -1,31 +1,31 @@
 /* Design tokens from docs/DESIGN_SYSTEM.md (sections 2 to 4, 6, 8). */
 :root {
-  --color-brand-50: #EFF6FF;
-  --color-brand-100: #DBEAFE;
-  --color-brand-300: #93C5FD;
-  --color-brand-400: #60A5FA;
-  --color-brand-500: #2563EB;
-  --color-brand-600: #1D4ED8;
-  --color-brand-700: #1E40AF;
+  --color-brand-50: #eff6ff;
+  --color-brand-100: #dbeafe;
+  --color-brand-300: #93c5fd;
+  --color-brand-400: #60a5fa;
+  --color-brand-500: #2563eb;
+  --color-brand-600: #1d4ed8;
+  --color-brand-700: #1e40af;
 
   --color-navy-500: #475569;
-  --color-navy-700: #1B2747;
-  --color-navy-800: #111A33;
-  --color-navy-900: #0B1020;
+  --color-navy-700: #1b2747;
+  --color-navy-800: #111a33;
+  --color-navy-900: #0b1020;
 
-  --color-success-500: #16A34A;
-  --color-warning-500: #F59E0B;
-  --color-danger-500: #DC2626;
-  --color-info-500: #0EA5E9;
-  --color-promo-500: #EF4444;
+  --color-success-500: #16a34a;
+  --color-warning-500: #f59e0b;
+  --color-danger-500: #dc2626;
+  --color-info-500: #0ea5e9;
+  --color-promo-500: #ef4444;
 
-  --color-neutral-0: #FFFFFF;
-  --color-neutral-50: #F8FAFC;
-  --color-neutral-100: #F1F5F9;
-  --color-neutral-200: #E2E8F0;
-  --color-neutral-400: #94A3B8;
+  --color-neutral-0: #ffffff;
+  --color-neutral-50: #f8fafc;
+  --color-neutral-100: #f1f5f9;
+  --color-neutral-200: #e2e8f0;
+  --color-neutral-400: #94a3b8;
   --color-neutral-600: #475569;
-  --color-neutral-900: #0F172A;
+  --color-neutral-900: #0f172a;
 
   --space-1: 4px;
   --space-2: 8px;
@@ -45,7 +45,7 @@
 
   --motion-base: 200ms cubic-bezier(0.2, 0, 0, 1);
 
-  --font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 }
 
 /* Button */
@@ -60,7 +60,10 @@
   font-weight: 600;
   line-height: 1;
   cursor: pointer;
-  transition: background-color var(--motion-base), color var(--motion-base), opacity var(--motion-base);
+  transition:
+    background-color var(--motion-base),
+    color var(--motion-base),
+    opacity var(--motion-base);
 }
 
 .nst-button:focus-visible {
@@ -177,7 +180,7 @@
 /* Touch targets: at least 44 px on mobile, using an invisible hit area for small buttons. */
 @media (max-width: 639px) {
   .nst-button--sm::after {
-    content: "";
+    content: '';
     position: absolute;
     inset: -6px 0;
   }
@@ -240,7 +243,7 @@
   cursor: not-allowed;
 }
 
-.nst-input[aria-invalid="true"] {
+.nst-input[aria-invalid='true'] {
   border-color: var(--color-danger-500);
 }
 

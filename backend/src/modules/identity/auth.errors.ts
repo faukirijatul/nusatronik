@@ -27,7 +27,9 @@ export function gone(message: string): AuthError {
   return new AuthError(410, 'GONE', message);
 }
 
-export function deliveryFailed(message = 'Gagal mengirim kode OTP. Coba lagi beberapa saat.'): AuthError {
+export function deliveryFailed(
+  message = 'Gagal mengirim kode OTP. Coba lagi beberapa saat.',
+): AuthError {
   return new AuthError(502, 'OTP_DELIVERY_FAILED', message);
 }
 

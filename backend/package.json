@@ -6,6 +6,7 @@
   "scripts": {
     "build": "prisma generate && tsc -p tsconfig.json",
     "dev": "pnpm build && concurrently -k -n tsc,node \"tsc -p tsconfig.json --watch --preserveWatchOutput\" \"node --watch --watch-path=dist dist/main.js\"",
+    "lint": "eslint .",
     "start": "node dist/main.js",
     "test": "jest"
   },

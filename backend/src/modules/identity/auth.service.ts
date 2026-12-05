@@ -3,7 +3,14 @@ import { createHash, randomInt, randomUUID, timingSafeEqual } from 'node:crypto'
 import type { User } from '../../generated/prisma/client';
 import { OtpChannel, OtpPurpose, UserStatus } from '../../generated/prisma/enums';
 import { PrismaService } from '../../prisma/prisma.service';
-import { deliveryFailed, forbidden, gone, rateLimited, unauthorized, validationError } from './auth.errors';
+import {
+  deliveryFailed,
+  forbidden,
+  gone,
+  rateLimited,
+  unauthorized,
+  validationError,
+} from './auth.errors';
 import { GoogleAuthService } from './google-auth.service';
 import { OTP_SENDER, type OtpSender } from './otp-sender';
 import { TokenService, ACCESS_TOKEN_TTL_SECONDS } from './token.service';
@@ -107,7 +114,10 @@ export class AuthService {
     }
 
     if (!safeEqual(otp.codeHash, hashOtp(otpId, code))) {
-      await this.prisma.otpCode.update({ where: { id: otpId }, data: { attempts: { increment: 1 } } });
+      await this.prisma.otpCode.update({
+        where: { id: otpId },
+        data: { attempts: { increment: 1 } },
+      });
       throw validationError('code', 'Kode OTP salah.');
     }
 
@@ -170,7 +180,11 @@ export class AuthService {
     return this.issueSession(user, device, now);
   }
 
-  async refresh(refreshToken: string | undefined, device: DeviceInfo = {}, now: Date = new Date()): Promise<AuthResult> {
+  async refresh(
+    refreshToken: string | undefined,
+    device: DeviceInfo = {},
+    now: Date = new Date(),
+  ): Promise<AuthResult> {
     const session = await this.findSessionByToken(refreshToken);
     if (!session) throw unauthorized();
 

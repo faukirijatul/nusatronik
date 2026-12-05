@@ -32,8 +32,22 @@ const PERMISSIONS = [
 ];
 
 const ATTRIBUTES = [
-  { key: 'ram_gb', label: 'RAM', valueType: 'NUMBER' as const, unit: 'GB', isFilterable: true, sortOrder: 1 },
-  { key: 'battery_mah', label: 'Kapasitas Baterai', valueType: 'NUMBER' as const, unit: 'mAh', isFilterable: true, sortOrder: 2 },
+  {
+    key: 'ram_gb',
+    label: 'RAM',
+    valueType: 'NUMBER' as const,
+    unit: 'GB',
+    isFilterable: true,
+    sortOrder: 1,
+  },
+  {
+    key: 'battery_mah',
+    label: 'Kapasitas Baterai',
+    valueType: 'NUMBER' as const,
+    unit: 'mAh',
+    isFilterable: true,
+    sortOrder: 2,
+  },
 ];
 
 // Upserts keep existing rows untouched, so re-running the seed does not overwrite admin edits.
@@ -73,14 +87,13 @@ export async function seedMasterData(prisma: PrismaClient): Promise<void> {
       create: { code: role.code, name: role.name },
     });
 
-    const permissionIds =
-      role.permissions.includes('*')
-        ? allPermissionIds
-        : role.permissions.map((code) => {
-            const id = permissionIdsByCode.get(code);
-            if (!id) throw new Error(`Unknown permission ${code} for role ${role.code}`);
-            return id;
-          });
+    const permissionIds = role.permissions.includes('*')
+      ? allPermissionIds
+      : role.permissions.map((code) => {
+          const id = permissionIdsByCode.get(code);
+          if (!id) throw new Error(`Unknown permission ${code} for role ${role.code}`);
+          return id;
+        });
 
     await prisma.rolePermission.createMany({
       data: permissionIds.map((permissionId) => ({ roleId: stored.id, permissionId })),

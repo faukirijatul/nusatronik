@@ -1,8 +1,8 @@
-import { Body, Controller, Get, Headers, HttpCode, Ip, Post, Res } from '@nestjs/common';
+import { Body, Controller, Headers, HttpCode, Ip, Post, Res } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import type { Response } from 'express';
 import type { User } from '../../generated/prisma/client';
-import { REFRESH_TTL_MS, AuthResult, AuthService, DeviceInfo } from './auth.service';
+import { REFRESH_TTL_MS, AuthResult, AuthService } from './auth.service';
 
 const REFRESH_COOKIE = 'refresh_token';
 const REFRESH_COOKIE_PATH = '/auth';
@@ -47,27 +47,39 @@ export class AuthController {
     @Ip() ipAddress: string,
     @Res({ passthrough: true }) res: Response,
   ) {
-    const result = await this.auth.refresh(readCookie(cookieHeader, REFRESH_COOKIE), { userAgent, ipAddress });
+    const result = await this.auth.refresh(readCookie(cookieHeader, REFRESH_COOKIE), {
+      userAgent,
+      ipAddress,
+    });
     return this.sendSession(res, result);
   }
 
   @Post('logout')
   @HttpCode(204)
-  async logout(@Headers('cookie') cookieHeader: string | undefined, @Res({ passthrough: true }) res: Response) {
+  async logout(
+    @Headers('cookie') cookieHeader: string | undefined,
+    @Res({ passthrough: true }) res: Response,
+  ) {
     await this.auth.logout(readCookie(cookieHeader, REFRESH_COOKIE));
     res.clearCookie(REFRESH_COOKIE, refreshCookieOptions());
   }
 
   @Post('logout-all')
   @HttpCode(204)
-  async logoutAll(@Headers('authorization') authorization: string | undefined, @Res({ passthrough: true }) res: Response) {
+  async logoutAll(
+    @Headers('authorization') authorization: string | undefined,
+    @Res({ passthrough: true }) res: Response,
+  ) {
     const accessToken = authorization?.startsWith('Bearer ') ? authorization.slice(7) : undefined;
     await this.auth.logoutAll(accessToken);
     res.clearCookie(REFRESH_COOKIE, refreshCookieOptions());
   }
 
   private sendSession(res: Response, result: AuthResult) {
-    res.cookie(REFRESH_COOKIE, result.refreshToken, { ...refreshCookieOptions(), maxAge: REFRESH_TTL_MS });
+    res.cookie(REFRESH_COOKIE, result.refreshToken, {
+      ...refreshCookieOptions(),
+      maxAge: REFRESH_TTL_MS,
+    });
     const data: Record<string, unknown> = {
       access_token: result.accessToken,
       expires_in: result.expiresIn,
