@@ -59,7 +59,11 @@ The CD job fails if any secret is missing.
 
 - The storefront and admin run `next start` in production. Render sets `PORT` automatically, and `next start` reads it.
 - Frontend services have no env vars yet, because the skeletons do not call the API. When they do, add `NEXT_PUBLIC_API_URL` in `main.tf`. Then set the backend URL, such as `https://nusatronik-api.fauki.com`, in the Render dashboard.
-- Custom domains (`nusatronik.fauki.com`, `nusatronik-admin.fauki.com`) are added in Render under Settings > Custom Domains. Then add the CNAME record that Render shows in your DNS. Update `CORS_ORIGINS` in the backend to match.
+- Render free tier allows only 2 custom domains. Staging uses the backend `nusatronik-api.fauki.com` and the storefront `nusatronik.fauki.com`. Everything else uses the default `onrender.com` URL. Add each custom domain in Render under Settings > Custom Domains, then add the CNAME record Render shows in your DNS. Update `CORS_ORIGINS` in the backend to match.
+- Current URLs:
+  - Storefront: staging `https://nusatronik.fauki.com`, dev `https://nusatronik-dev.onrender.com`
+  - Admin: staging `https://nusatronik-admin.onrender.com`, dev `https://nusatronik-admin-dev.onrender.com`
+  - Backend: staging `https://nusatronik-api.fauki.com`, dev `https://nusatronik-backend-dev.onrender.com`
 
 ## Notes
 
