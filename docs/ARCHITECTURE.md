@@ -192,7 +192,7 @@ If step 8 does not happen within the time limit:
 
 ### 8.1 Authentication and Authorization
 
-- Login with email or phone number (WhatsApp OTP) and Google Sign-In.
+- Login with email OTP and Google Sign-In.
 - Passwords stored with Argon2id.
 - JWT access tokens last 15 minutes. Refresh tokens are stored in an `HttpOnly`, `Secure`, `SameSite=Strict` cookie and rotated on every use.
 - Refresh token reuse detection: all sessions for that device family are revoked.

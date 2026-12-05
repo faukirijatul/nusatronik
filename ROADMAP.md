@@ -42,7 +42,8 @@ Each phase ends with a **gate** that must be passed before the next phase starts
 - [x] Core API skeleton with `identity`, `catalog`, and `inventory` modules, registered in `backend/src/modules`.
 - [x] Initial database migrations (DATABASE.md) and master data seeds (regions, couriers, roles).
 - [x] Base UI component library (Button, Input, Card, Badge) per DESIGN_SYSTEM.md, located in `shared/ui`.
-- OTP authentication and Google Sign-In.
+- [x] OTP authentication and Google Sign-In.
+  - Progress (Dec 2026): backend done. Email OTP is sent through Resend (`mail.fauki.com`), replacing SMTP, which was blocked on the dev network (PR #68, merged to `dev`). Verified locally: Resend OTP send and verify, and Google Sign-In. Verified on staging (`https://nusatronik-api.fauki.com`): health check, OTP request and verify, refresh cookie, and Google Sign-In (`POST /auth/google` returns 201). Staging needed `JWT_PRIVATE_KEY` set as one line with `\n` escapes and no surrounding quotes, and the key was rotated after it was exposed in chat.
 
 **Gate 0:** staging environment running, login working, and payment gateway contract signed.
 
@@ -225,7 +226,7 @@ These figures are indicative and must be replaced with official quotes.
 | Category | Components | Notes |
 |---|---|---|
 | Infrastructure | Cloud, CDN, object storage, database, Redis | Initial scale; grows with traffic. |
-| Third-party services | Payment gateway (per-transaction fees), SMS, WhatsApp (per-conversation fees), email | Charged per transaction and per message. |
+| Third-party services | Payment gateway (per-transaction fees), SMS, WhatsApp Cloud API direct from Meta (per-message fees by category, no platform fee), email (Resend free tier for login OTP, with a verified domain) | Charged per transaction and per message. |
 | Search | Meilisearch (self-hosted or cloud) | Cheaper at the early stage. |
 | Observability | Sentry, logs, metrics | Limit retention to control costs. |
 | Security | Penetration testing, Turnstile, WAF | Penetration test per major release and every 6 months. |
