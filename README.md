@@ -55,11 +55,27 @@ pnpm format:check  # Prettier, fails if any file is unformatted
 
 Lint and Prettier share the root `eslint.config.mjs`, `.prettierrc.json`, and `.prettierignore`. Markdown files are not formatted by Prettier.
 
+### Environments
+
+Each environment has its own Render services and its own Google OAuth client. Production is not created yet.
+
+| Environment | Service | Hostname |
+| --- | --- | --- |
+| staging | Backend API | `https://nusatronik-api.fauki.com` |
+| staging | Storefront | `https://nusatronik.fauki.com` |
+| staging | Admin | `https://nusatronik-admin.onrender.com` |
+| dev | Backend API | `https://nusatronik-backend-dev.onrender.com` |
+| dev | Storefront | `https://nusatronik-dev.onrender.com` |
+| dev | Admin | `https://nusatronik-admin-dev.onrender.com` |
+
+- Only `nusatronik.fauki.com` and `nusatronik-api.fauki.com` use custom domains. Render's free tier allows 2 custom domains. The rest use the default `onrender.com` hostname.
+- Each backend's `CORS_ORIGINS` must list the storefront and admin origins for its environment.
+
 ### Frontend apps
 
-- `frontend-storefront/` runs the customer store. Staging is `nusatronik.fauki.com`, and dev is `nusatronik-dev.onrender.com`.
-- `frontend-admin/` runs the internal admin panel. Staging is `nusatronik-admin.onrender.com`, and dev is `nusatronik-admin-dev.onrender.com`.
-- Both are skeletons for now. Domains and deployment are set up later.
+- `frontend-storefront/` runs the customer store.
+- `frontend-admin/` runs the internal admin panel.
+- Both are skeletons for now. They do not call the API yet.
 
 ```bash
 pnpm --filter @nusatronik/frontend-storefront dev   # http://localhost:3000
