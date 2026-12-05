@@ -5,6 +5,8 @@ Provisions the demo infrastructure on free tiers for the `dev` and `staging` env
 | Resource | Provider | Free tier | One per environment |
 |---|---|---|---|
 | Backend web service | Render (`render-oss/render`) | Web service, `free` plan | Yes |
+| Storefront web service | Render (`render-oss/render`) | Web service, `free` plan | Yes |
+| Admin web service | Render (`render-oss/render`) | Web service, `free` plan | Yes |
 | PostgreSQL | Neon (`kislerdm/neon`) | Free plan | Yes |
 | Redis | Upstash (`upstash/upstash`) | Free plan | Yes |
 | Object storage | Cloudflare R2 (`cloudflare/cloudflare`) | Free plan | Yes |
@@ -43,7 +45,21 @@ terraform plan
 terraform apply
 ```
 
-Render services are created with `auto_deploy = false`. Deploys come from the CD workflow (`.github/workflows/cd.yml`) through the `RENDER_DEPLOY_HOOK_URL` secret. Get the deploy hook URL for each service from the Render dashboard and store it in the matching GitHub environment (`dev` or `staging`).
+Render services are created with `auto_deploy = false`. Deploys come from the CD workflow (`.github/workflows/cd.yml`), which calls one deploy hook per service. Store each hook URL as a GitHub secret in the matching environment (`dev` or `staging`), and get the URL from the service's Settings > Deploy Hook in the Render dashboard:
+
+| GitHub secret | Render service |
+|---|---|
+| `RENDER_DEPLOY_HOOK_URL` | `nusatronik-backend-<env>` |
+| `RENDER_STOREFRONT_DEPLOY_HOOK_URL` | `nusatronik-storefront-<env>` |
+| `RENDER_ADMIN_DEPLOY_HOOK_URL` | `nusatronik-admin-<env>` |
+
+The CD job fails if any secret is missing.
+
+## Frontend services
+
+- The storefront and admin run `next start` in production. Render sets `PORT` automatically, and `next start` reads it.
+- Frontend services have no env vars yet, because the skeletons do not call the API. When they do, add `NEXT_PUBLIC_API_URL` in `main.tf`. Then set the backend URL, such as `https://nusatronik-api.fauki.com`, in the Render dashboard.
+- Custom domains (`nusatronik.fauki.com`, `nusatronik-admin.fauki.com`) are added in Render under Settings > Custom Domains. Then add the CNAME record that Render shows in your DNS. Update `CORS_ORIGINS` in the backend to match.
 
 ## Notes
 

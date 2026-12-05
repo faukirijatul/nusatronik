@@ -5,3 +5,4 @@ coverage
 pnpm-lock.yaml
 backend/src/generated
 *.md
+next-env.d.ts
