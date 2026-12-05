@@ -14,7 +14,10 @@ async function bootstrap() {
   app.useGlobalFilters(new SentryExceptionFilter(app.get(HttpAdapterHost).httpAdapter));
   // Credentials are required so browsers send the refresh token cookie.
   app.enableCors({
-    origin: (process.env.CORS_ORIGINS ?? '').split(',').map((origin) => origin.trim()).filter(Boolean),
+    origin: (process.env.CORS_ORIGINS ?? '')
+      .split(',')
+      .map((origin) => origin.trim())
+      .filter(Boolean),
     credentials: true,
   });
   app.use(httpMetricsMiddleware);

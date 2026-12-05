@@ -16,8 +16,18 @@ function hashOtp(otpId: string, code: string) {
 }
 
 describe('ResendOtpSender', () => {
-  const config = { apiKey: 're_test', senderEmail: 'no-reply@example.com', senderName: 'Nusatronik' };
-  const message = { otpId: 'otp-1', channel: 'EMAIL' as const, purpose: 'LOGIN' as const, target: 'budi@example.com', code: '042917' };
+  const config = {
+    apiKey: 're_test',
+    senderEmail: 'no-reply@example.com',
+    senderName: 'Nusatronik',
+  };
+  const message = {
+    otpId: 'otp-1',
+    channel: 'EMAIL' as const,
+    purpose: 'LOGIN' as const,
+    target: 'budi@example.com',
+    code: '042917',
+  };
 
   it('posts the code to the Resend API with the API key', async () => {
     const fetchFn = jest.fn().mockResolvedValue(new Response('{"id":"msg-1"}', { status: 200 }));
@@ -36,14 +46,20 @@ describe('ResendOtpSender', () => {
   });
 
   it('throws when Resend rejects the request so the failure is not silent', async () => {
-    const fetchFn = jest.fn().mockResolvedValue(new Response('{"message":"invalid key"}', { status: 401 }));
-    await expect(new ResendOtpSender(config, fetchFn).send(message)).rejects.toThrow('Resend responded 401');
+    const fetchFn = jest
+      .fn()
+      .mockResolvedValue(new Response('{"message":"invalid key"}', { status: 401 }));
+    await expect(new ResendOtpSender(config, fetchFn).send(message)).rejects.toThrow(
+      'Resend responded 401',
+    );
   });
 
   it('is only enabled when the API key and sender email are set', () => {
     expect(ResendOtpSender.fromEnv({})).toBeNull();
     expect(ResendOtpSender.fromEnv({ RESEND_API_KEY: 're_test' })).toBeNull();
-    expect(ResendOtpSender.fromEnv({ RESEND_API_KEY: 're_test', OTP_SENDER_EMAIL: 'a@b.co' })).not.toBeNull();
+    expect(
+      ResendOtpSender.fromEnv({ RESEND_API_KEY: 're_test', OTP_SENDER_EMAIL: 'a@b.co' }),
+    ).not.toBeNull();
   });
 });
 
@@ -57,7 +73,9 @@ describe('TokenService', () => {
 
   it('rejects a tampered payload', () => {
     const [header, , signature] = tokens.signAccessToken('user-1', NOW).split('.');
-    const forged = Buffer.from(JSON.stringify({ sub: 'admin', iat: 0, exp: 9999999999 })).toString('base64url');
+    const forged = Buffer.from(JSON.stringify({ sub: 'admin', iat: 0, exp: 9999999999 })).toString(
+      'base64url',
+    );
     expect(tokens.verifyAccessToken(`${header}.${forged}.${signature}`, NOW)).toBeNull();
   });
 
@@ -71,7 +89,14 @@ describe('TokenService', () => {
 describe('AuthService', () => {
   function build(prismaOverrides: Record<string, unknown>) {
     const prisma = {
-      otpCode: { findUnique: jest.fn(), update: jest.fn(), updateMany: jest.fn(), findFirst: jest.fn(), create: jest.fn(), delete: jest.fn() },
+      otpCode: {
+        findUnique: jest.fn(),
+        update: jest.fn(),
+        updateMany: jest.fn(),
+        findFirst: jest.fn(),
+        create: jest.fn(),
+        delete: jest.fn(),
+      },
       user: { findFirst: jest.fn(), findUnique: jest.fn(), update: jest.fn(), create: jest.fn() },
       session: { create: jest.fn(), findFirst: jest.fn(), updateMany: jest.fn() },
       ...prismaOverrides,
@@ -87,7 +112,13 @@ describe('AuthService', () => {
   }
 
   it('removes the OTP and returns 502 when email delivery fails, so retry is not blocked by cooldown', async () => {
-    const prisma = { otpCode: { findFirst: jest.fn().mockResolvedValue(null), create: jest.fn(), delete: jest.fn() } };
+    const prisma = {
+      otpCode: {
+        findFirst: jest.fn().mockResolvedValue(null),
+        create: jest.fn(),
+        delete: jest.fn(),
+      },
+    };
     const otpSender: OtpSender = { send: jest.fn().mockRejectedValue(new Error('resend down')) };
     const service = new AuthService(
       prisma as unknown as PrismaService,
@@ -96,7 +127,9 @@ describe('AuthService', () => {
       otpSender,
     );
 
-    await expect(service.requestOtp({ email: 'budi@example.com', purpose: 'LOGIN' }, NOW)).rejects.toMatchObject({
+    await expect(
+      service.requestOtp({ email: 'budi@example.com', purpose: 'LOGIN' }, NOW),
+    ).rejects.toMatchObject({
       status: 502,
     });
     const created = prisma.otpCode.create.mock.calls[0][0].data;
@@ -114,7 +147,9 @@ describe('AuthService', () => {
       target: 'budi@example.com',
     });
 
-    await expect(service.verifyOtp({ otp_id: 'otp-1', code: '000000' }, {}, NOW)).rejects.toMatchObject({
+    await expect(
+      service.verifyOtp({ otp_id: 'otp-1', code: '000000' }, {}, NOW),
+    ).rejects.toMatchObject({
       status: 400,
     });
     expect(prisma.otpCode.update).toHaveBeenCalledWith({
@@ -134,7 +169,9 @@ describe('AuthService', () => {
       target: 'budi@example.com',
     });
 
-    await expect(service.verifyOtp({ otp_id: 'otp-1', code: '123456' }, {}, NOW)).rejects.toMatchObject({
+    await expect(
+      service.verifyOtp({ otp_id: 'otp-1', code: '123456' }, {}, NOW),
+    ).rejects.toMatchObject({
       status: 429,
     });
     expect(prisma.otpCode.updateMany).not.toHaveBeenCalled();
