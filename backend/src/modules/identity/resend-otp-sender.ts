@@ -39,8 +39,8 @@ export class ResendOtpSender implements OtpSender {
       body: JSON.stringify({
         from: `${this.config.senderName} <${this.config.senderEmail}>`,
         to: [target],
-        subject: `Kode verifikasi Nusatronik: ${code}`,
-        text: `Kode verifikasi Nusatronik Anda adalah ${code}. Kode berlaku 5 menit. Jangan bagikan kode ini kepada siapa pun.`,
+        subject: `Nusatronik verification code: ${code}`,
+        text: `Your Nusatronik verification code is ${code}. The code is valid for 5 minutes. Do not share this code with anyone.`,
       }),
       signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
     });

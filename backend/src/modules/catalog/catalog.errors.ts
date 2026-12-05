@@ -16,7 +16,7 @@ export function validationError(field: string, message: string): CatalogError {
 }
 
 export function notFound(entity: string): CatalogError {
-  return new CatalogError(404, 'NOT_FOUND', `${entity} tidak ditemukan.`);
+  return new CatalogError(404, 'NOT_FOUND', `${entity} not found.`);
 }
 
 export function conflict(message: string): CatalogError {

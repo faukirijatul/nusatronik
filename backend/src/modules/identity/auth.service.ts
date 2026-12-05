@@ -47,7 +47,7 @@ export class AuthService {
   ): Promise<{ otp_id: string; expires_in: number; resend_after: number }> {
     const email = normalizeEmail(input.email);
     if (input.purpose !== OtpPurpose.LOGIN) {
-      throw validationError('purpose', 'Tujuan OTP hanya LOGIN untuk saat ini.');
+      throw validationError('purpose', 'The OTP purpose only supports LOGIN for now.');
     }
 
     const latest = await this.prisma.otpCode.findFirst({
@@ -58,7 +58,7 @@ export class AuthService {
       const elapsed = now.getTime() - latest.createdAt.getTime();
       if (elapsed < OTP_RESEND_MS) {
         const retryAfter = Math.ceil((OTP_RESEND_MS - elapsed) / 1000);
-        throw rateLimited('Tunggu sebentar sebelum meminta kode OTP baru.', retryAfter);
+        throw rateLimited('Please wait a moment before requesting a new OTP code.', retryAfter);
       }
     }
 
@@ -105,12 +105,13 @@ export class AuthService {
     const code = requireString(input.code, 'code');
 
     const otp = await this.prisma.otpCode.findUnique({ where: { id: otpId } });
-    if (!otp || otp.consumedAt) throw validationError('code', 'Kode OTP salah atau sudah dipakai.');
+    if (!otp || otp.consumedAt)
+      throw validationError('code', 'The OTP code is incorrect or has already been used.');
     if (otp.expiresAt.getTime() <= now.getTime()) {
-      throw gone('Kode OTP sudah kedaluwarsa. Minta kode baru.');
+      throw gone('The OTP code has expired. Please request a new code.');
     }
     if (otp.attempts >= OTP_MAX_ATTEMPTS) {
-      throw rateLimited('Terlalu banyak percobaan. Minta kode OTP baru.', 0);
+      throw rateLimited('Too many attempts. Please request a new OTP code.', 0);
     }
 
     if (!safeEqual(otp.codeHash, hashOtp(otpId, code))) {
@@ -118,7 +119,7 @@ export class AuthService {
         where: { id: otpId },
         data: { attempts: { increment: 1 } },
       });
-      throw validationError('code', 'Kode OTP salah.');
+      throw validationError('code', 'The OTP code is incorrect.');
     }
 
     // Guard against two concurrent requests using the same correct code.
@@ -126,7 +127,8 @@ export class AuthService {
       where: { id: otpId, consumedAt: null },
       data: { consumedAt: now },
     });
-    if (consumed.count === 0) throw validationError('code', 'Kode OTP salah atau sudah dipakai.');
+    if (consumed.count === 0)
+      throw validationError('code', 'The OTP code is incorrect or has already been used.');
 
     const email = otp.target;
     const existing = await this.prisma.user.findFirst({
@@ -140,7 +142,7 @@ export class AuthService {
       : await this.prisma.user.create({
           data: {
             email,
-            fullName: 'Pengguna',
+            fullName: 'User',
             emailVerifiedAt: now,
             lastLoginAt: now,
           },
@@ -274,14 +276,14 @@ export class AuthService {
 export function normalizeEmail(value: unknown): string {
   const email = typeof value === 'string' ? value.trim().toLowerCase() : '';
   if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-    throw validationError('email', 'Alamat email tidak valid.');
+    throw validationError('email', 'Email address is invalid.');
   }
   return email;
 }
 
 function requireString(value: unknown, field: string): string {
   if (typeof value !== 'string' || value.trim() === '') {
-    throw validationError(field, `${field} wajib diisi.`);
+    throw validationError(field, `${field} is required.`);
   }
   return value.trim();
 }

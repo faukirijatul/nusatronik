@@ -15,11 +15,11 @@ export function validationError(field: string, message: string): AuthError {
   return new AuthError(400, 'VALIDATION_ERROR', message, [{ field, message }]);
 }
 
-export function unauthorized(message = 'Sesi tidak valid atau sudah berakhir.'): AuthError {
+export function unauthorized(message = 'Session is invalid or has expired.'): AuthError {
   return new AuthError(401, 'UNAUTHORIZED', message);
 }
 
-export function forbidden(message = 'Akun tidak aktif.'): AuthError {
+export function forbidden(message = 'Account is not active.'): AuthError {
   return new AuthError(403, 'FORBIDDEN', message);
 }
 
@@ -28,7 +28,7 @@ export function gone(message: string): AuthError {
 }
 
 export function deliveryFailed(
-  message = 'Gagal mengirim kode OTP. Coba lagi beberapa saat.',
+  message = 'Failed to send the OTP code. Please try again shortly.',
 ): AuthError {
   return new AuthError(502, 'OTP_DELIVERY_FAILED', message);
 }
