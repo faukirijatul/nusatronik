@@ -53,3 +53,41 @@ resource "render_web_service" "backend" {
     }
   }
 }
+
+resource "render_web_service" "storefront" {
+  for_each = var.environments
+
+  name          = "nusatronik-storefront-${each.key}"
+  plan          = "free"
+  region        = "singapore"
+  start_command = "pnpm --filter @nusatronik/frontend-storefront start"
+
+  runtime_source = {
+    native_runtime = {
+      repo_url      = var.repo_url
+      branch        = each.key
+      runtime       = "node"
+      build_command = "pnpm install --frozen-lockfile && pnpm --filter @nusatronik/frontend-storefront build"
+      auto_deploy   = false
+    }
+  }
+}
+
+resource "render_web_service" "admin" {
+  for_each = var.environments
+
+  name          = "nusatronik-admin-${each.key}"
+  plan          = "free"
+  region        = "singapore"
+  start_command = "pnpm --filter @nusatronik/frontend-admin start"
+
+  runtime_source = {
+    native_runtime = {
+      repo_url      = var.repo_url
+      branch        = each.key
+      runtime       = "node"
+      build_command = "pnpm install --frozen-lockfile && pnpm --filter @nusatronik/frontend-admin build"
+      auto_deploy   = false
+    }
+  }
+}
