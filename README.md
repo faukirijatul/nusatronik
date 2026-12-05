@@ -57,8 +57,8 @@ Lint and Prettier share the root `eslint.config.mjs`, `.prettierrc.json`, and `.
 
 ### Frontend apps
 
-- `frontend-storefront/` runs the customer store. It is planned for `nusatronik.fauki.com`.
-- `frontend-admin/` runs the internal admin panel. It is planned for `nusatronik-admin.fauki.com`.
+- `frontend-storefront/` runs the customer store. Staging is `nusatronik.fauki.com`, and dev is `nusatronik-dev.onrender.com`.
+- `frontend-admin/` runs the internal admin panel. Staging is `nusatronik-admin.onrender.com`, and dev is `nusatronik-admin-dev.onrender.com`.
 - Both are skeletons for now. Domains and deployment are set up later.
 
 ```bash
