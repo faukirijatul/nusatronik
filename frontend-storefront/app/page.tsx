@@ -5,8 +5,8 @@ export default function HomePage() {
     <main style={{ padding: 24, maxWidth: 960, margin: '0 auto' }}>
       <Card>
         <h1>Nusatronik</h1>
-        <p>Skeleton storefront. Halaman katalog dan checkout menyusul.</p>
-        <Button>Mulai belanja</Button>
+        <p>Skeleton storefront. The catalog and checkout pages are coming next.</p>
+        <Button>Start shopping</Button>
       </Card>
     </main>
   );

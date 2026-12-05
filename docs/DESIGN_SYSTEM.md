@@ -416,17 +416,17 @@ Button and message text should be short, clear, and polite. Start with a verb.
 
 The UI copy is in Bahasa Indonesia. The table below shows the Indonesian text and its English meaning.
 
-| Context | Recommended text | Avoid | Meaning |
+| Context | Recommended text | Avoid | Notes |
 |---|---|---|---|
-| Buy button | Beli Sekarang | Klik Di Sini | Buy Now / Click Here |
-| Add to cart | Tambah ke Keranjang | Masukkan | Add to Cart / Insert |
-| Out of stock | Stok Habis | Tidak Tersedia (ambiguous) | Out of Stock / Unavailable |
-| Free shipping | Gratis Ongkir | Free Ongkir (mixed language) | Free Shipping |
-| Payment error | Pembayaran belum berhasil. Coba metode lain atau hubungi bantuan. | Error 500 | Payment not successful. Try another method or contact support. |
-| Empty cart | Keranjang kamu masih kosong. | Cart is empty | Your cart is still empty. |
-| Success | Pesanan kamu berhasil dibuat. | Success! | Your order was created successfully. |
+| Buy button | Buy Now | Click Here | Use a clear action verb |
+| Add to cart | Add to Cart | Insert | Keep the standard e-commerce term |
+| Out of stock | Out of Stock | Unavailable (ambiguous) | Say exactly what is missing |
+| Free shipping | Free Shipping | Free Ongkir (mixed language) | Use full English terms only |
+| Payment error | Payment was not successful. Try another method or contact support. | Error 500 | Explain what the user can do next |
+| Empty cart | Your cart is empty. | Cart is empty | Address the user directly |
+| Success | Your order was created successfully. | Success! | State the result plainly |
 
-Use "kamu" (informal you) for users and avoid overly formal greetings. For official messages such as policies and invoices, use "Anda" (formal you). Consistent terms: Keranjang (Cart), Wishlist, Checkout, Pesanan (Order), Resi (tracking number), Kurir (courier), Retur (return), Garansi (warranty).
+Use a friendly, direct tone ("you") for users. Keep the UI copy in English only. Consistent terms: Cart, Wishlist, Checkout, Order, Tracking number, Courier, Return, Warranty.
 
 ## 12. Component Release Checklist
 

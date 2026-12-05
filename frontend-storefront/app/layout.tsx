@@ -3,12 +3,12 @@ import '@nusatronik/shared/ui/styles.css';
 
 export const metadata = {
   title: 'Nusatronik',
-  description: 'Toko elektronik online Nusatronik.',
+  description: 'Online electronics store Nusatronik.',
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="id">
+    <html lang="en">
       <body>{children}</body>
     </html>
   );

@@ -83,7 +83,7 @@ For lists:
 {
   "error": {
     "code": "STOCK_INSUFFICIENT",
-    "message": "Stok untuk Laptop NovaBook Pro 14 (Hitam) tidak mencukupi.",
+    "message": "Insufficient stock for NovaBook Pro 14 Laptop (Black).",
     "details": [
       { "field": "items[0].quantity", "available": 2 }
     ]
