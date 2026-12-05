@@ -1,6 +1,6 @@
 # API Contract — Nusatronik
 
-API version: v1 · Base URL: `https://api.nusatronik.id/v1` · Format: JSON (UTF-8)
+API version: v1 · Base URL: `https://nusatronik-api.fauki.com/v1` · Format: JSON (UTF-8)
 
 ## 1. General Principles
 
@@ -662,7 +662,7 @@ If the connection drops, the client falls back to polling every 15 seconds until
 ## 19. API Security
 
 - All public endpoints are rate limited per IP and per user.
-- CORS allows only official domains (`nusatronik.id`, `admin.nusatronik.id`).
+- CORS allows only official domains (`nusatronik.fauki.com`, `nusatronik-admin.fauki.com`), set through `CORS_ORIGINS`.
 - Input validation uses the same Zod schemas as the frontend (`shared/types`).
 - Endpoints returning personal data use `Cache-Control: private, no-store`.
 - Never return password hashes, raw tokens, card numbers, or other sensitive data.

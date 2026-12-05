@@ -4,7 +4,7 @@ import { TokenService } from '../src/modules/identity/token.service';
 import type { GoogleAuthService } from '../src/modules/identity/google-auth.service';
 import type { OtpSender } from '../src/modules/identity/otp-sender';
 import type { PrismaService } from '../src/prisma/prisma.service';
-import { SmtpOtpSender } from '../src/modules/identity/smtp-otp-sender';
+import { ResendOtpSender } from '../src/modules/identity/resend-otp-sender';
 
 const { privateKey } = generateKeyPairSync('rsa', { modulusLength: 2048 });
 process.env.JWT_PRIVATE_KEY = privateKey.export({ type: 'pkcs8', format: 'pem' }).toString();
@@ -15,41 +15,35 @@ function hashOtp(otpId: string, code: string) {
   return createHash('sha256').update(`${otpId}:${code}`).digest('hex');
 }
 
-describe('SmtpOtpSender', () => {
-  const config = {
-    host: 'smtp.example.com',
-    port: 587,
-    user: 'user',
-    pass: 'pass',
-    senderEmail: 'no-reply@example.com',
-    senderName: 'Nusatronik',
-  };
+describe('ResendOtpSender', () => {
+  const config = { apiKey: 're_test', senderEmail: 'no-reply@example.com', senderName: 'Nusatronik' };
   const message = { otpId: 'otp-1', channel: 'EMAIL' as const, purpose: 'LOGIN' as const, target: 'budi@example.com', code: '042917' };
 
-  it('sends the code as an email to the recipient', async () => {
-    const transporter = { sendMail: jest.fn().mockResolvedValue({}) };
-    await new SmtpOtpSender(config, transporter).send(message);
+  it('posts the code to the Resend API with the API key', async () => {
+    const fetchFn = jest.fn().mockResolvedValue(new Response('{"id":"msg-1"}', { status: 200 }));
+    await new ResendOtpSender(config, fetchFn).send(message);
 
-    expect(transporter.sendMail).toHaveBeenCalledWith(
+    const [url, init] = fetchFn.mock.calls[0];
+    expect(url).toBe('https://api.resend.com/emails');
+    expect(init.headers.Authorization).toBe('Bearer re_test');
+    expect(JSON.parse(init.body)).toEqual(
       expect.objectContaining({
         from: 'Nusatronik <no-reply@example.com>',
-        to: 'budi@example.com',
+        to: ['budi@example.com'],
         text: expect.stringContaining('042917'),
       }),
     );
   });
 
-  it('propagates SMTP errors so the failure is not silent', async () => {
-    const transporter = { sendMail: jest.fn().mockRejectedValue(new Error('535 auth failed')) };
-    await expect(new SmtpOtpSender(config, transporter).send(message)).rejects.toThrow('535 auth failed');
+  it('throws when Resend rejects the request so the failure is not silent', async () => {
+    const fetchFn = jest.fn().mockResolvedValue(new Response('{"message":"invalid key"}', { status: 401 }));
+    await expect(new ResendOtpSender(config, fetchFn).send(message)).rejects.toThrow('Resend responded 401');
   });
 
-  it('is only enabled when the SMTP host, credentials, and sender email are set', () => {
-    expect(SmtpOtpSender.fromEnv({})).toBeNull();
-    expect(SmtpOtpSender.fromEnv({ SMTP_HOST: 'h', SMTP_USER: 'u', SMTP_PASS: 'p' })).toBeNull();
-    expect(
-      SmtpOtpSender.fromEnv({ SMTP_HOST: 'h', SMTP_USER: 'u', SMTP_PASS: 'p', OTP_SENDER_EMAIL: 'a@b.co' }),
-    ).not.toBeNull();
+  it('is only enabled when the API key and sender email are set', () => {
+    expect(ResendOtpSender.fromEnv({})).toBeNull();
+    expect(ResendOtpSender.fromEnv({ RESEND_API_KEY: 're_test' })).toBeNull();
+    expect(ResendOtpSender.fromEnv({ RESEND_API_KEY: 're_test', OTP_SENDER_EMAIL: 'a@b.co' })).not.toBeNull();
   });
 });
 

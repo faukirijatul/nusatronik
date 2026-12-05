@@ -43,6 +43,7 @@ Each phase ends with a **gate** that must be passed before the next phase starts
 - [x] Initial database migrations (DATABASE.md) and master data seeds (regions, couriers, roles).
 - [x] Base UI component library (Button, Input, Card, Badge) per DESIGN_SYSTEM.md, located in `shared/ui`.
 - OTP authentication and Google Sign-In.
+  - Progress (Dec 2026): backend done and merged to `dev`. Local DB and OTP verify flow tested locally. Email delivery is switched from SMTP to Resend (branch `feature/resend-otp`, not yet merged); it is pending a verified Resend domain and a live send test, because SMTP was blocked on the dev network. Google Sign-In verified locally (`POST /auth/google` returns 201 after the local origin was added to the OAuth client). Resend OTP send and verify verified locally with a live email. Pending: SMTP removal is merged in this branch only, and end-to-end testing on staging (Render env vars, `nusatronik-api.fauki.com` custom domain, and the staging CORS origins). The checkbox stays unchecked until staging passes.
 
 **Gate 0:** staging environment running, login working, and payment gateway contract signed.
 
@@ -225,7 +226,7 @@ These figures are indicative and must be replaced with official quotes.
 | Category | Components | Notes |
 |---|---|---|
 | Infrastructure | Cloud, CDN, object storage, database, Redis | Initial scale; grows with traffic. |
-| Third-party services | Payment gateway (per-transaction fees), SMS, WhatsApp Cloud API direct from Meta (per-message fees by category, no platform fee), email (SMTP for login OTP, free with Gmail for early stage) | Charged per transaction and per message. |
+| Third-party services | Payment gateway (per-transaction fees), SMS, WhatsApp Cloud API direct from Meta (per-message fees by category, no platform fee), email (Resend free tier for login OTP, with a verified domain) | Charged per transaction and per message. |
 | Search | Meilisearch (self-hosted or cloud) | Cheaper at the early stage. |
 | Observability | Sentry, logs, metrics | Limit retention to control costs. |
 | Security | Penetration testing, Turnstile, WAF | Penetration test per major release and every 6 months. |
