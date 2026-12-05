@@ -3,7 +3,7 @@ import { createHash, randomInt, randomUUID, timingSafeEqual } from 'node:crypto'
 import type { User } from '../../generated/prisma/client';
 import { OtpChannel, OtpPurpose, UserStatus } from '../../generated/prisma/enums';
 import { PrismaService } from '../../prisma/prisma.service';
-import { forbidden, gone, rateLimited, unauthorized, validationError } from './auth.errors';
+import { deliveryFailed, forbidden, gone, rateLimited, unauthorized, validationError } from './auth.errors';
 import { GoogleAuthService } from './google-auth.service';
 import { OTP_SENDER, type OtpSender } from './otp-sender';
 import { TokenService, ACCESS_TOKEN_TTL_SECONDS } from './token.service';
@@ -68,13 +68,19 @@ export class AuthService {
         createdAt: now,
       },
     });
-    await this.otpSender.send({
-      otpId,
-      channel: OtpChannel.EMAIL,
-      purpose: OtpPurpose.LOGIN,
-      target: email,
-      code,
-    });
+    try {
+      await this.otpSender.send({
+        otpId,
+        channel: OtpChannel.EMAIL,
+        purpose: OtpPurpose.LOGIN,
+        target: email,
+        code,
+      });
+    } catch {
+      // Remove the unsent code so the user can retry without waiting for the resend cooldown.
+      await this.prisma.otpCode.delete({ where: { id: otpId } });
+      throw deliveryFailed();
+    }
 
     return {
       otp_id: otpId,

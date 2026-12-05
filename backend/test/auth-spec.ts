@@ -71,7 +71,7 @@ describe('TokenService', () => {
 describe('AuthService', () => {
   function build(prismaOverrides: Record<string, unknown>) {
     const prisma = {
-      otpCode: { findUnique: jest.fn(), update: jest.fn(), updateMany: jest.fn(), findFirst: jest.fn(), create: jest.fn() },
+      otpCode: { findUnique: jest.fn(), update: jest.fn(), updateMany: jest.fn(), findFirst: jest.fn(), create: jest.fn(), delete: jest.fn() },
       user: { findFirst: jest.fn(), findUnique: jest.fn(), update: jest.fn(), create: jest.fn() },
       session: { create: jest.fn(), findFirst: jest.fn(), updateMany: jest.fn() },
       ...prismaOverrides,
@@ -85,6 +85,23 @@ describe('AuthService', () => {
     );
     return { service, prisma };
   }
+
+  it('removes the OTP and returns 502 when email delivery fails, so retry is not blocked by cooldown', async () => {
+    const prisma = { otpCode: { findFirst: jest.fn().mockResolvedValue(null), create: jest.fn(), delete: jest.fn() } };
+    const otpSender: OtpSender = { send: jest.fn().mockRejectedValue(new Error('resend down')) };
+    const service = new AuthService(
+      prisma as unknown as PrismaService,
+      new TokenService(),
+      {} as GoogleAuthService,
+      otpSender,
+    );
+
+    await expect(service.requestOtp({ email: 'budi@example.com', purpose: 'LOGIN' }, NOW)).rejects.toMatchObject({
+      status: 502,
+    });
+    const created = prisma.otpCode.create.mock.calls[0][0].data;
+    expect(prisma.otpCode.delete).toHaveBeenCalledWith({ where: { id: created.id } });
+  });
 
   it('rejects a wrong OTP code and counts the attempt', async () => {
     const { service, prisma } = build({});
