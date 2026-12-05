@@ -1,7 +1,8 @@
 import type { ButtonHTMLAttributes } from 'react';
 import { cx } from './cx';
 
-export type ButtonVariant = 'primary' | 'primary-hero' | 'secondary' | 'ghost' | 'destructive' | 'icon';
+export type ButtonVariant =
+  'primary' | 'primary-hero' | 'secondary' | 'ghost' | 'destructive' | 'icon';
 export type ButtonSize = 'sm' | 'md' | 'lg';
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {

@@ -47,6 +47,23 @@ Requires Node.js 24 (see `.nvmrc`) and pnpm 11.
 ```bash
 pnpm install   # install all workspace packages
 pnpm build     # run build in every package that defines it
+pnpm lint      # ESLint in every package that defines it
+pnpm test      # tests in every package that defines it
+pnpm format    # Prettier, writes changes
+pnpm format:check  # Prettier, fails if any file is unformatted
+```
+
+Lint and Prettier share the root `eslint.config.mjs`, `.prettierrc.json`, and `.prettierignore`. Markdown files are not formatted by Prettier.
+
+### Frontend apps
+
+- `frontend-storefront/` runs the customer store. It is planned for `nusatronik.fauki.com`.
+- `frontend-admin/` runs the internal admin panel. It is planned for `nusatronik-admin.fauki.com`.
+- Both are skeletons for now. Domains and deployment are set up later.
+
+```bash
+pnpm --filter @nusatronik/frontend-storefront dev   # http://localhost:3000
+pnpm --filter @nusatronik/frontend-admin dev -- -p 3001   # http://localhost:3001
 ```
 
 ### Backend environment

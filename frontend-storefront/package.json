@@ -2,5 +2,23 @@
   "name": "@nusatronik/frontend-storefront",
   "version": "0.0.0",
   "private": true,
-  "description": "Customer-facing store (Next.js)"
+  "description": "Customer-facing store (Next.js)",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint ."
+  },
+  "dependencies": {
+    "@nusatronik/shared": "workspace:*",
+    "next": "^16.5.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "typescript": "^7.0.2"
+  }
 }

@@ -22,7 +22,9 @@ describe('Button', () => {
 
 describe('Input', () => {
   it('links the label and marks the input invalid with an alert when there is an error', () => {
-    const html = renderToStaticMarkup(<Input id="phone" label="Nomor HP" error="Nomor HP tidak valid" />);
+    const html = renderToStaticMarkup(
+      <Input id="phone" label="Nomor HP" error="Nomor HP tidak valid" />,
+    );
 
     expect(html).toContain('for="phone"');
     expect(html).toContain('id="phone"');

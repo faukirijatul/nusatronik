@@ -1,5 +1,12 @@
 import { Injectable } from '@nestjs/common';
-import { createHash, createPrivateKey, createPublicKey, createSign, createVerify, randomBytes } from 'node:crypto';
+import {
+  createHash,
+  createPrivateKey,
+  createPublicKey,
+  createSign,
+  createVerify,
+  randomBytes,
+} from 'node:crypto';
 
 export const ACCESS_TOKEN_TTL_SECONDS = 15 * 60;
 
@@ -15,7 +22,9 @@ export class TokenService {
   signAccessToken(userId: string, now: Date = new Date()): string {
     const iat = Math.floor(now.getTime() / 1000);
     const header = base64url(JSON.stringify({ alg: 'RS256', typ: 'JWT' }));
-    const payload = base64url(JSON.stringify({ sub: userId, iat, exp: iat + ACCESS_TOKEN_TTL_SECONDS }));
+    const payload = base64url(
+      JSON.stringify({ sub: userId, iat, exp: iat + ACCESS_TOKEN_TTL_SECONDS }),
+    );
     const data = `${header}.${payload}`;
     const signature = createSign('RSA-SHA256').update(data).sign(this.privateKey(), 'base64url');
     return `${data}.${signature}`;
@@ -33,7 +42,9 @@ export class TokenService {
       .verify(createPublicKey(this.privateKey()), signature, 'base64url');
     if (!valid) return null;
 
-    const claims = parseJson(Buffer.from(payload, 'base64url').toString()) as AccessTokenPayload | null;
+    const claims = parseJson(
+      Buffer.from(payload, 'base64url').toString(),
+    ) as AccessTokenPayload | null;
     if (!claims || typeof claims.sub !== 'string' || typeof claims.exp !== 'number') return null;
     if (claims.exp * 1000 <= now.getTime()) return null;
     return claims;
