@@ -1,6 +1,6 @@
 # Database Schema — Nusatronik
 
-Version: 1.0 · Database: PostgreSQL 16 · ORM: Prisma
+Version: 1.1 · Database: PostgreSQL 16 · ORM: Prisma
 
 ## 1. Conventions
 
@@ -32,9 +32,14 @@ users ─┬─< addresses
 products ─┬─< variants ─┬─< stock_levels >─ warehouses
           │             ├─< stock_movements
           │             └─< stock_reservations
-          ├─< product_images
+          ├─< product_images >─ media_assets
           ├─< product_attributes
           └─>< product_categories >─ categories
+
+media_assets ─┬─< media_variants
+              └─< media_usages
+
+import_jobs ─< import_job_errors
 
 promotions ─┬─< promotion_products >─ products
             └─< vouchers ─< voucher_redemptions >─ orders
@@ -52,7 +57,8 @@ promotions ─┬─< promotion_products >─ products
 | password_hash | TEXT | Argon2id. Nullable for accounts using only OTP or Google. |
 | full_name | VARCHAR(120) | |
 | birth_date | DATE | Optional. |
-| avatar_url | TEXT | |
+| avatar_url | TEXT | CDN URL. |
+| avatar_media_id | UUID | FK media_assets, nullable. Set when the profile photo comes from the media library. |
 | status | VARCHAR(20) | `ACTIVE`, `SUSPENDED`, `DELETION_REQUESTED`, `DELETED`. |
 | email_verified_at | TIMESTAMPTZ | |
 | phone_verified_at | TIMESTAMPTZ | |
@@ -227,11 +233,14 @@ Rules:
 | id | UUID PK |
 | product_id | UUID FK |
 | variant_id | UUID FK, nullable (variant-specific image) |
-| url | TEXT |
+| media_id | UUID FK media_assets, nullable. Null means an external URL. |
+| url | TEXT. The public CDN URL. |
 | alt_text | VARCHAR(255) |
 | width, height | INTEGER |
 | sort_order | SMALLINT |
 | is_primary | BOOLEAN |
+
+`media_id` links the image to the media library so usage, deletion protection, and orphan cleanup work. External URLs remain allowed only as an import fallback; new product images must use the media library.
 
 ### 5.6 `product_attributes`
 
@@ -266,6 +275,95 @@ Many-to-many relation. A product can belong to multiple categories (e.g., earbud
 | checked_at | TIMESTAMPTZ | |
 
 A product can be marked `is_original_verified = true` only if it has at least one `PASS` result.
+
+### 5.9 `media_assets`, `media_variants`, `media_usages`
+
+Planned for Phase 0.5. The media library is the source of truth for uploaded files. Public image columns across the schema (`brands.logo_url`, `categories.icon_url`, `product_images.url`, `review_media.url`, `users.avatar_url`, and banner image URLs) store the public CDN URL. When an image comes from the media library, a usage row links it to the entity that owns it.
+
+#### `media_assets`
+
+| Column | Type | Notes |
+|---|---|---|
+| id | UUID | PK |
+| storage_key | TEXT | Unique object key in R2, for example `products/SKU-001/01.jpg`. Never reused. |
+| public_url | TEXT | Base CDN URL. Immutable cache headers. |
+| mime_type | VARCHAR(100) | `image/jpeg`, `image/png`, or `image/webp`. |
+| size_bytes | BIGINT | |
+| width, height | INTEGER | Original dimensions. |
+| checksum | VARCHAR(64) | SHA-256, used to detect duplicates. |
+| status | VARCHAR(20) | `UNASSIGNED`, `ATTACHED`, `DELETED`. |
+| uploaded_by | UUID | FK users, nullable for CLI/system uploads. |
+| created_at, deleted_at | TIMESTAMPTZ | |
+
+#### `media_variants`
+
+| Column | Type | Notes |
+|---|---|---|
+| media_id | UUID | FK media_assets, part of PK. |
+| label | VARCHAR(20) | `THUMB` (400 px), `CARD` (800 px), `FULL` (1600 px). Part of PK. |
+| storage_key | TEXT | Unique object key for the variant. |
+| public_url | TEXT | CDN URL. |
+| width, height | INTEGER | |
+| format | VARCHAR(10) | `webp` for generated variants. |
+| size_bytes | BIGINT | |
+
+#### `media_usages`
+
+| Column | Type | Notes |
+|---|---|---|
+| media_id | UUID | FK media_assets. |
+| entity_type | VARCHAR(30) | `PRODUCT_IMAGE`, `BRAND_LOGO`, `CATEGORY_ICON`, `BANNER`, `REVIEW_MEDIA`, `RETURN_EVIDENCE`, `TICKET_ATTACHMENT`, `PROFILE_PHOTO`. |
+| entity_id | UUID | ID of the owning row. |
+| created_at | TIMESTAMPTZ | |
+
+Unique: `(media_id, entity_type, entity_id)`. A media asset with a usage cannot be deleted. Unassigned assets older than 30 days are removed by the orphan cleanup job.
+
+Rules:
+- Upload keys use a stable convention: `products/{sku}/{index}.{ext}`, `categories/{slug}/icon.{ext}`, `banners/{id}/{label}.{ext}`, `reviews/{review_id}/{index}.{ext}`, and `returns/{return_id}/{index}.{ext}`.
+- Admin uploads are validated for MIME and magic bytes, size limits (10 MB), dimensions (minimum 1200 px on the long edge), and per-file limits. EXIF metadata is stripped unless explicitly required.
+- Customer uploads use presigned URLs with a 5 MB per-file limit and the same MIME/dimension policy, rate limited per user and use case (profile, review, or return).
+- Every attachment creates a `media_usages` row. `product_images`, `review_media`, and `users.avatar_media_id` additionally store `media_id` for direct queries and deletes.
+
+### 5.10 `import_jobs` and `import_job_errors`
+
+Planned for Sprint 1. These tables are owned by the `import` module. They are grouped here because the first workflow is product import; stock import reuses them in Sprint 3.
+
+Bulk catalog imports run as jobs so a large file never blocks an HTTP request and every row can be reported.
+
+#### `import_jobs`
+
+| Column | Type | Notes |
+|---|---|---|
+| id | UUID | PK |
+| type | VARCHAR(30) | `PRODUCT_IMPORT` (Sprint 1) and `STOCK_IMPORT` (Sprint 3). |
+| status | VARCHAR(20) | `QUEUED`, `VALIDATING`, `IMPORTING`, `COMPLETED`, `PARTIAL`, `FAILED`. |
+| source_key | TEXT | R2 key of the uploaded CSV/XLSX. |
+| report_key | TEXT | R2 key of the downloadable CSV error report, nullable until ready. |
+| total_rows | INTEGER | |
+| success_rows | INTEGER | |
+| error_rows | INTEGER | |
+| options | JSONB | `mode` (`validate` or `commit`), `atomic` (boolean), template version. |
+| created_by | UUID | FK users. |
+| created_at, started_at, finished_at | TIMESTAMPTZ | |
+| error_message | TEXT | Filled when the whole job fails. |
+
+#### `import_job_errors`
+
+| Column | Type | Notes |
+|---|---|---|
+| id | BIGSERIAL | PK |
+| job_id | UUID | FK import_jobs. |
+| row_number | INTEGER | Sheet row, starting at the first data row. |
+| column_name | VARCHAR(80) | Empty for row-level errors. |
+| error_code | VARCHAR(40) | Stable code for UI and tests. |
+| message | TEXT | Human-readable message in Indonesian. |
+| raw_value | TEXT | Original cell value, truncated if needed. |
+
+Rules:
+- Template v1 has `Products`, `Variants`, and `Images` sheets. Products are keyed by `product_slug`; variants by `sku`; images reference `media_key` values from the media manifest. A `media_key` is the `media_assets.storage_key` value, for example `products/SKU-001/01.jpg`.
+- Validation is always available as a dry run. Commit mode applies valid rows and returns the remaining errors; `atomic=true` rolls back the whole job on the first failure.
+- Limits: 10 MB per file and 5,000 rows per job. Larger loads use a CLI batch that creates multiple jobs.
+- Source files and reports are stored in R2 and retained for 30 days. Job metadata is retained for 1 year for audit.
 
 ## 6. Inventory
 
@@ -669,7 +767,7 @@ Unique: `(user_id, order_item_id)`. A buyer can review each order item only once
 
 ### 13.2 `review_media`, `review_reports`, `review_summaries`
 
-- `review_media`: `review_id`, `url`, `type` (`IMAGE`, `VIDEO`), `status`, `sort_order`. Maximum 5 per review.
+- `review_media`: `review_id`, `media_id` (FK media_assets, nullable), `url`, `type` (`IMAGE`, `VIDEO`), `status`, `sort_order`. Maximum 5 per review. `url` stores the CDN URL; `media_id` links the library asset.
 - `review_reports`: `review_id`, `reporter_id`, `reason`, `status`, `handled_by`.
 - `review_summaries`: `product_id` (PK), `avg_rating`, `count_total`, `count_1` through `count_5`, `updated_at`. Updated by a job, not calculated on page load.
 
@@ -806,6 +904,11 @@ Controls the order of homepage blocks without redeployment.
 | payments | `(provider, provider_transaction_id)` | Webhook mapping. |
 | shipments | `(awb_number)` | Tracking lookup. |
 | reviews | `(product_id, status, created_at DESC)` | Product reviews. |
+| media_assets | unique `(storage_key)` | Upload lookup and duplicate prevention. |
+| media_assets | `(status, created_at)` | Orphan cleanup. |
+| media_usages | `(entity_type, entity_id)` | Find assets for an entity. |
+| import_jobs | `(status, created_at)` | Job polling and worker pickup. |
+| import_job_errors | `(job_id, row_number)` | Error report generation. |
 | notifications | `(status, created_at)` | Retry sending. |
 | audit_logs | `(entity_type, entity_id, created_at)` | History per entity. |
 
@@ -824,6 +927,8 @@ Partial indexes for active data: e.g., `WHERE deleted_at IS NULL` or `WHERE stat
 | otp_codes | Delete hourly | 24 hours. |
 | carts (ABANDONED) | Delete | 90 days after inactivity. |
 | ip_address in sessions | Set NULL | 90 days. |
+| media_assets (UNASSIGNED) | Delete object and row | 30 days after upload with no usage. |
+| import_jobs (source and report objects) | Delete from R2 | 30 days after completion; job metadata kept for 1 year. |
 
 ## 21. Consistency and Transactions
 
@@ -896,3 +1001,6 @@ Reconciliation runs every 5 minutes to match Redis with `stock_reservations`.
 - [ ] Application database account is limited (least privilege).
 - [ ] Master seed data has been retested.
 - [ ] Concurrency tests for checkout and flash sales have passed.
+- [ ] Media upload validation, variant generation, usage tracking, and orphan cleanup are tested.
+- [ ] Import dry-run, partial success, atomic rollback, and error-report retention are tested.
+- [ ] The four-image minimum for publishable products is enforced.

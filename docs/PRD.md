@@ -1,6 +1,6 @@
 # PRD — Nusatronik: Online Electronics Store for Indonesia
 
-Version: 1.0 · Status: Draft · Owner: Product Lead
+Version: 1.1 · Status: Draft · Owner: Product Lead
 
 ## 1. Summary
 
@@ -47,7 +47,7 @@ Nusatronik addresses these with authenticity verification, all-in prices shown u
 
 ### 5.1 In Scope (Release 1)
 
-- Homepage with hero, categories, trending products, flash offers, new arrivals, recommendations, and newsletter (per the reference design).
+- Homepage with hero, categories, trending products, flash offers, new arrivals, and newsletter (per the reference design).
 - Catalog, category pages, product detail pages, search, and filters.
 - Cart, checkout, payment, and order confirmation.
 - Accounts, addresses, wishlist, order history, and shipment tracking.
@@ -143,7 +143,7 @@ Priority: **P0** = required for release 1, **P1** = 3 months, **P2** = after sta
 | CHK-03 | Shipping address | P0 | Choose a saved address or enter a new one. Autocomplete for district and postal code. |
 | CHK-04 | Courier selection | P0 | List of couriers with price, estimate, and "Fastest" / "Cheapest" labels. |
 | CHK-05 | Instant delivery | P1 | Instant couriers (GoSend, GrabExpress) in selected areas of Greater Jakarta and major cities. |
-| CHK-06 | Payment options | P0 | QRIS, e-wallets, virtual accounts, credit cards, PayLater, manual transfer, and COD (with value limits). |
+| CHK-06 | Payment options | P0 | QRIS, e-wallets, virtual accounts, credit cards, PayLater, and manual transfer. COD is phase 2 (PAY-07). |
 | CHK-07 | Tax invoice | P1 | Option to enter NPWP and company name for a tax invoice. |
 | CHK-08 | Order notes | P0 | Note for courier or seller (max 200 characters). |
 | CHK-09 | Shipping insurance | P1 | Optional insurance for high-value items (laptops, cameras). |
@@ -165,12 +165,13 @@ Priority: **P0** = required for release 1, **P1** = 3 months, **P2** = after sta
 | PAY-08 | Retry payment | P0 | Unpaid orders can be paid again while still valid. |
 | PAY-09 | Automatic refunds | P0 | Refund to wallet, bank account, or original method per policy. |
 | PAY-10 | Transaction history | P0 | Every transaction recorded with status and reference. |
+| PAY-11 | Manual bank transfer | P0 | Transfer to the store account with a unique amount and manual reconciliation. |
 
 ### 6.8 Shipping and Tracking
 
 | ID | Feature | Priority | Description |
 |---|---|---|---|
-| SHP-01 | Courier integration | P0 | JNE, J&T, SiCepat, AnterAja, and Ninja Xpress. |
+| SHP-01 | Courier integration | P0 | JNE, J&T, and SiCepat at launch. AnterAja and Ninja Xpress are added after launch when contracts are ready. |
 | SHP-02 | Automatic airway bill (AWB) | P0 | Tracking number generated when the order is packed and sent to the buyer. |
 | SHP-03 | Tracking | P0 | Statuses: Awaiting Payment, Processing, Packed, Shipped, Delivered, Cancelled, Returned. |
 | SHP-04 | Order tracking page | P0 | Accessible without login using order number and email or phone. |
@@ -246,12 +247,14 @@ Priority: **P0** = required for release 1, **P1** = 3 months, **P2** = after sta
 | ADM-11 | Activity log | P0 | All changes to sensitive data recorded with user and time. |
 | ADM-12 | Store settings | P0 | Store name, contact details, operating hours, and policies. |
 
+Admin access uses the existing email OTP and Google Sign-In plus staff roles (ADM-09). Media upload and bulk import are part of ADM-01; uploaded media is managed in a shared library so the same assets can be used by products, categories, banners, reviews, and return evidence. Admin 2FA timing is decided before public release (see ROADMAP decisions); customer 2FA remains P1 (ACC-07).
+
 ### 6.14 Later Phase Features (Phase 3)
 
 - Multi-seller marketplace with onboarding, commission, and payouts.
 - Loyalty program: points from purchases, member tiers, and points redemption.
 - Native mobile apps (Android and iOS).
-- Machine learning recommendations.
+- Advanced machine-learning recommendations beyond the Phase 2 lightweight model.
 - Trade-in of old devices.
 - Installation and repair services integration.
 - Multi-language (English) and expansion to Southeast Asia.
@@ -302,6 +305,7 @@ Priority: **P0** = required for release 1, **P1** = 3 months, **P2** = after sta
 - Official warranty products require a cooperation letter from an official distributor or importer. Without it, only store warranty is offered.
 - Contracts with payment gateways and couriers are signed before the integration phase. See INTEGRATIONS_ID.md.
 - Product content (photos, specs, descriptions) is prepared by the catalog team.
+- Product photos are delivered as JPEG, PNG, or WebP with at least 1200 px on the long edge, at least four images per product, and SKU-based filenames for bulk import.
 - Legal approves terms and conditions, privacy policy, and return policy.
 
 ## 10. Risks
@@ -315,20 +319,24 @@ Priority: **P0** = required for release 1, **P1** = 3 months, **P2** = after sta
 | Customer personal data leak | High | Encryption, role-based access, audit logs, security training. |
 | PSE registration with Komdigi delayed | High | Register PSE before public launch. |
 | Stock mismatch between warehouses | Medium | Daily reconciliation and buffer stock. |
+| Product photo and import data quality below standard | High | Define photo/template standards in phase 0, dry-run imports, and pilot 20 rows before the full catalog. |
+| Media storage or CDN misconfigured | Medium | Validate the R2/CDN round trip in Phase 0.5, monitor upload failures, and keep the storage adapter S3-compatible. |
 
 ## 11. Open Questions
 
 1. Will official warranty use a specific distributor, or start with store warranty only?
-2. Will COD be available in release 1 or delayed?
-3. What is the maximum COD amount and service area?
-4. Must flash sale prices be reduced at the source before going live, or set per variant?
-5. Is an official e-Faktur tax invoice integration with DJP required from the start?
+2. What COD amount limits and service areas apply when COD launches in phase 2 (PAY-07)?
+3. Must flash sale prices be reduced at the source before going live, or set per variant?
+4. Is an official e-Faktur tax invoice integration with DJP required from the start?
+5. Which production object-storage region satisfies ADR-005 for user-uploaded media review and support evidence?
 
 ## 12. Release 1 Acceptance Criteria
 
 - All P0 features in section 6 work on the latest Chrome and Safari, and on Android and iOS.
 - A user can complete a purchase from the homepage to a paid order within 3 minutes without help.
 - QRIS, e-wallet, and virtual account payments are recorded correctly in the system and reports.
+- The initial catalog of 150-300 SKUs is loaded through the import template, with at least four images per product served from the CDN.
+- Staff log in with roles and permissions, and sensitive admin actions appear in the audit log.
 - Order tracking shows the latest courier status for at least 95% of shipments.
 - A 5,000-concurrent-user load test passes without overselling.
 - Privacy policy, terms and conditions, and return policy are published.
