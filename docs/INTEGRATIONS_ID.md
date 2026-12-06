@@ -1,6 +1,6 @@
 # Integrations and Indonesian Compliance — Nusatronik
 
-Version: 1.0 · Status: Draft · Note: this document is not legal or tax advice. Every regulatory point must be verified by the legal team and a tax consultant before launch, because rules can change.
+Version: 1.1 · Status: Draft · Note: this document is not legal or tax advice. Every regulatory point must be verified by the legal team and a tax consultant before launch, because rules can change.
 
 ## 1. Integration Overview
 
@@ -17,6 +17,7 @@ Version: 1.0 · Status: Draft · Note: this document is not legal or tax advice.
 | Anti-bot | Cloudflare Turnstile | — | Ready |
 | Analytics | GA4 and server-side tracking | — | Needs privacy approval |
 | Error monitoring | Sentry (EU or US region, with masking) | — | Needs DPA |
+| Object storage and image delivery | Cloudflare R2 (S3-compatible) plus Cloudflare CDN | AWS S3 or Alibaba Cloud Jakarta for production | Buckets provisioned; credentials/CORS/CDN pending Phase 0.5; production region pending legal review |
 | Tax invoicing | Official e-Faktur / PJAP provider | Manual creation | Research |
 | Label printing | Each courier's API | — | Follows courier |
 
@@ -68,6 +69,8 @@ For Midtrans, signature verification uses SHA-512 over `order_id`, `status_code`
 - Payment admin fees can be shown to buyers or absorbed by the store. This decision must be consistent with the pricing policy and disclosed at checkout (see PRD CHK-05 and CHK-10).
 
 ### 2.5 COD Rules
+
+COD is a phase 2 feature (PRD PAY-07 and SHP-08). The rules below apply when it launches.
 
 - Only for addresses in zones served by a COD-enabled courier.
 - Maximum order value is set (initial example: Rp 5,000,000).
@@ -183,7 +186,7 @@ Example templates to be approved:
 ## 5. Login and Identity
 
 - Login with email OTP (Resend) and Google Sign-In for convenience.
-- Phone verification for COD is not decided yet. It is not part of login.
+- Phone verification for COD is not decided yet. It is a phase 2 decision and is not part of login.
 - Login with NIK (national ID number) is not required in release 1. NIK is only requested for invoices or specific needs, with explicit consent.
 - Phone numbers are displayed as `+62` in the system and as `08xx` in the user interface.
 
@@ -350,10 +353,13 @@ Documents to prepare before launch:
 ## 14. Pre-Production Integration Checklist
 
 - [ ] Payment gateway contract signed and production account active.
-- [ ] All payment methods tested in sandbox and production (small test transactions).
+- [ ] All payment methods tested in sandbox and production (small test transactions during soft launch).
 - [ ] Payment webhook signatures verified.
 - [ ] Courier contracts signed and production rates loaded.
 - [ ] Courier status mapping tested with real data.
+- [ ] R2 bucket credentials, CORS, and public CDN domain verified.
+- [ ] Media upload limits, WebP variant generation, and deletion protection tested.
+- [ ] Import template, dry-run, error report, and idempotent rerun tested with the initial catalog.
 - [ ] WhatsApp Business account verified and templates approved.
 - [ ] Email domain (SPF, DKIM, DMARC) valid.
 - [ ] PSE registration with Komdigi completed.

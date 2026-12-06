@@ -1,6 +1,6 @@
 # System Architecture — Nusatronik
 
-Version: 1.0 · Status: Draft
+Version: 1.1 · Status: Draft
 
 ## 1. Purpose
 
@@ -10,11 +10,11 @@ Describes how the Nusatronik system is organized: components, technology, data f
 
 Nusatronik starts as a **modular monolith** with clear module boundaries, so it can later be split into separate services (microservices) as traffic and teams grow. This approach is chosen because:
 
-- The initial team is small (about 8 to 12 engineers), so operating microservices would be too heavy.
+- The initial team is one developer plus external partners (see ROADMAP.md section 6), so operating microservices would be too heavy.
 - Orders, stock, and payments need strong consistency, which is easier to guarantee within one database.
 - Module boundaries are kept strict so future splitting does not require a major rewrite.
 
-Exception: the search indexer, media processing, and notification workers run as separate processes from the start, because their workloads differ.
+Exception: search indexing, import jobs, notifications, and reconciliation run through a BullMQ-backed queue. In `dev` and `staging`, the API process may run the job runner in-process; before public release those jobs move to a dedicated worker process. Interactive media uploads are processed in the API, while bulk media work uses the same queue.
 
 ## 3. High-Level Diagram
 
@@ -46,9 +46,10 @@ Exception: the search indexer, media processing, and notification workers run as
      │                │           │           │                  │
 ┌────▼─────┐   ┌──────▼─────┐ ┌───▼────┐ ┌────▼──────┐   ┌───────▼──────┐
 │PostgreSQL│   │ Redis      │ │ Queue  │ │ Object    │   │ Worker       │
-│(primary) │   │ cache,     │ │ (BullMQ│ │ Storage   │   │ (notifications,│
-│          │   │ sessions,  │ │ / SQS) │ │ (S3-comp.)│   │  reconciliation)│
-│          │   │ stock lock │ │        │ │           │   │              │
+│(primary) │   │ cache,     │ │ (BullMQ│ │ Storage   │   │ (search,     │
+│          │   │ sessions,  │ │ / SQS) │ │ (R2 / S3) │   │ import,      │
+│          │   │ stock lock │ │        │ │           │   │ media,       │
+│          │   │            │ │        │ │           │   │ notifications│
 └──────────┘   └────────────┘ └────────┘ └───────────┘   └──────────────┘
                                   │
           ┌───────────────────────┼───────────────────────┐
@@ -58,6 +59,8 @@ Exception: the search indexer, media processing, and notification workers run as
     DOKU, Faspay)           AnterAja, Ninja,          Email SMTP/SES,
                             GoSend, GrabExpress)      SMS OTP)
 ```
+
+The diagram shows the target logical topology. In `dev` and `staging`, the queue runner may run inside the API process; production uses the dedicated worker.
 
 ## 4. Tech Stack
 
@@ -73,7 +76,8 @@ Exception: the search indexer, media processing, and notification workers run as
 | Cache and locks | Redis | Memcached | Catalog cache, sessions, distributed stock locks. |
 | Search | Meilisearch (release 1), OpenSearch (at larger scale) | Algolia (free tier, used for the demo) | Typo-tolerant search, filters, and synonyms at reasonable cost. |
 | Queues | BullMQ on Redis | Amazon SQS | Retries, delayed jobs, and priorities. |
-| File storage | S3-compatible object storage (AWS S3 Jakarta or Alibaba Cloud Jakarta) | Google Cloud Storage | Data stays in an Indonesian region. |
+| File storage | Cloudflare R2 (S3-compatible) for `dev` and `staging`; production region pending ADR-005 and legal review | AWS S3 or Alibaba Cloud Jakarta | S3-compatible API keeps the app portable; Jakarta residency is required for production personal data. |
+| Image processing | `sharp` in the media module, WebP variants at 400/800/1600 px | Cloudflare Images | No per-transform vendor fee at the early stage; output is served through the CDN. |
 | CDN | Cloudflare | AWS CloudFront | Edge locations in Jakarta and Surabaya, WAF, DDoS protection. |
 | Realtime | Socket.IO (CS chat, stock updates) | SSE | Good fallback support. |
 | Authentication | Short-lived JWT access token (15 min) + rotating refresh token | Session cookie | Works for web and future mobile apps. |
@@ -133,6 +137,8 @@ The Core API is divided into modules with clear boundaries. Each module has its 
 |---|---|---|
 | `identity` | Registration, login, OTP, sessions, roles, and permissions. | users, sessions, roles, otp_codes |
 | `catalog` | Products, variants, SKUs, categories, attributes, and images. | products, variants, categories, product_images |
+| `media` | Upload validation, image variants, media usage tracking, CDN delivery, and orphan cleanup. | media_assets, media_variants, media_usages |
+| `import` | CSV/XLSX job orchestration, validation, error reports, and retry-safe commits for catalog and stock loads. | import_jobs, import_job_errors |
 | `inventory` | Stock per warehouse, reservations, adjustments, and history. | warehouses, stock_levels, stock_movements, stock_reservations |
 | `cart` | Guest and user carts, price and stock validation. | carts, cart_items |
 | `checkout` | Order creation, total calculation, idempotency. | orders, order_items, order_addresses |
@@ -186,7 +192,25 @@ If step 8 does not happen within the time limit:
 
 - Each product change triggers a `product.updated` event.
 - A worker reindexes the document in Meilisearch asynchronously (target latency under 10 seconds).
-- Search uses Indonesian and English synonyms (see PRD CAT-06 and CAT-07).
+- Search uses Indonesian and English synonyms in Phase 2 (PRD CAT-06 and CAT-07). Release 1 supports typo tolerance and autocomplete.
+
+### 7.5 Media Upload and Catalog Import
+
+```
+1. Admin UI or CLI → POST /admin/v1/media or direct-to-R2 batch upload
+2. media: validate MIME/magic bytes, size, and dimensions; strip EXIF
+3. media: generate WebP variants (400/800/1600), store objects in R2, write media_assets/media_variants
+4. Admin UI or CLI → POST /admin/v1/imports/products (CSV/XLSX + media manifest)
+5. import: create import_job, store the source file in R2, enqueue validation
+6. import: dry-run validates rows, resolves media_key values, writes import_job_errors
+7. Admin reviews the error report, then runs commit mode
+8. import: applies valid rows through catalog/inventory services, attaches media, writes audit events
+9. Admin downloads the final error report; source and report expire after 30 days
+```
+
+- Import is idempotent by `product_slug` and `sku`. Partial success is the default; `atomic=true` rolls back the whole job.
+- Bulk catalog loads are split into jobs of at most 5,000 rows and 10 MB per file.
+- Product images reference `media_id`; external `https` URLs are an import fallback only.
 
 ## 8. Security
 
@@ -206,6 +230,9 @@ If step 8 does not happen within the time limit:
 - Content Security Policy and security headers (HSTS, X-Content-Type-Options, Referrer-Policy).
 - CAPTCHA (Cloudflare Turnstile) on login, signup, guest checkout, and review forms.
 - Rate limits: login 5 per minute per IP, OTP 3 per 10 minutes per number, checkout 10 per minute per account.
+- Media uploads enforce MIME and magic-byte checks, size and dimension limits, EXIF stripping, and per-user rate limits. Customer uploads are presigned and scoped to a profile, review, or return.
+- Object storage allows public read through the CDN only. The application writes with a least-privilege token; bucket listing and public write are disabled.
+- Product image and import endpoints require `product.write`, `media.write`, or a stricter admin permission. Every upload, delete, and import commit is audited.
 
 ### 8.3 Data
 
@@ -241,6 +268,8 @@ Key alerts:
 - Payment webhooks delayed more than 5 minutes.
 - Negative stock detected (must always be zero or more).
 - Job queue exceeds its threshold.
+- Media upload or processing failure rate rises above 2% in 10 minutes.
+- Import jobs fail or remain queued above their threshold.
 - TLS certificate expires within 14 days.
 
 Dashboards: system health overview, daily business dashboard, and real-time flash sale dashboard.
@@ -278,20 +307,22 @@ Dashboards: system health overview, daily business dashboard, and real-time flas
 - **Security tests:** SAST, DAST, dependency scanning, and periodic penetration tests.
 - **Accessibility tests:** axe-core in CI and manual testing with screen readers.
 - **Payment sandbox:** all scenarios (success, failure, expiry, late webhook, duplicate webhook) tested in each gateway's sandbox.
+- **Media tests:** upload validation, variant generation, usage blocking, orphan cleanup, and CDN URL rewrite.
+- **Import tests:** template fixtures for CSV and XLSX, dry-run errors, partial success, atomic rollback, idempotent reruns, and report generation.
 
 ## 13. Repository Structure
 
-The repository is split into four top-level folders plus shared and infrastructure folders:
+The repository is split into the application, shared, infrastructure, and documentation folders:
 
 ```
 nusatronik/
 ├── backend/                 # NestJS modular monolith + workers
 │   ├── src/
-│   │   ├── modules/         # identity, catalog, inventory, cart, checkout, payment,
+│   │   ├── modules/         # identity, catalog, media, import, inventory, cart, checkout, payment,
 │   │   │                    # shipping, promo, review, support, notification,
 │   │   │                    # content, audit, reporting, privacy
 │   │   ├── integrations/    # payment, courier, WhatsApp, email, SMS adapters
-│   │   ├── workers/         # search-indexer, media, notification, reconciliation jobs
+│   │   ├── workers/         # search-indexer, import, media, notification, reconciliation jobs
 │   │   └── realtime/        # WebSocket gateway
 │   ├── prisma/              # schema.prisma, migrations, seeds
 │   └── test/
@@ -340,5 +371,8 @@ Money rule: all monetary values are stored as integers in Rupiah (BIGINT). Float
 | ADR-006 | Meilisearch for release 1 search. | Approved, to be reviewed after 6 months |
 | ADR-007 | Midtrans as primary payment gateway, Xendit as backup. | Under evaluation |
 | ADR-008 | Monorepo split into backend, frontend-storefront, frontend-admin, mobile, shared, infra, and docs. | Approved |
+| ADR-009 | Cloudflare R2 with an S3-compatible adapter for `dev` and `staging`; production region decided with legal. | Approved for development |
+| ADR-010 | Media pipeline uses R2 plus `sharp` WebP variants; Cloudflare Images is the alternative if transform volume justifies it. | Approved |
+| ADR-011 | Job runner starts in-process in `dev` and `staging` and moves to a dedicated worker before public release. | Approved |
 
 Each new decision is recorded in `docs/adr/` using this format: context, decision, alternatives, and consequences.

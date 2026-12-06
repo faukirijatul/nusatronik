@@ -31,7 +31,7 @@ This project is developed by one person, Fauki Rijatul H.
 
 ```
 nusatronik/
-├── backend/               # NestJS modular monolith, plus workers (search, media, realtime)
+├── backend/               # NestJS modular monolith, plus workers (search, media, import, realtime)
 ├── frontend-storefront/   # Next.js, customer-facing store
 ├── frontend-admin/        # Next.js, internal admin panel
 ├── mobile/                # (later) mobile app
