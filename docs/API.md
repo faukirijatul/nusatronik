@@ -236,7 +236,7 @@ The response is cached at the CDN for 60 seconds with `stale-while-revalidate=30
 | Method | Path | Description |
 |---|---|---|
 | GET | `/me` | User profile. |
-| PATCH | `/me` | Update name, birth date, avatar. |
+| PATCH | `/me` | Update name, birth date, and avatar. The avatar is sent as `avatar_media_id`. |
 | POST | `/me/email` | Change email (re-verification). |
 | POST | `/me/phone` | Change phone number (OTP verification). |
 | PUT | `/me/password` | Change password (requires current password). |
@@ -407,7 +407,7 @@ PUT /checkout/{id}/payment-method
 { "method": "QRIS" }
 ```
 
-Available methods: `QRIS`, `GOPAY`, `OVO`, `DANA`, `SHOPEEPAY`, `LINKAJA`, `VA_BCA`, `VA_MANDIRI`, `VA_BNI`, `VA_BRI`, `VA_PERMATA`, `VA_CIMB`, `CARD`, `PAYLATER_AKULAKU`, `PAYLATER_KREDIVO`, `PAYLATER_SPAYLATER`, `COD`.
+Available methods: `QRIS`, `GOPAY`, `OVO`, `DANA`, `SHOPEEPAY`, `LINKAJA`, `VA_BCA`, `VA_MANDIRI`, `VA_BNI`, `VA_BRI`, `VA_PERMATA`, `VA_CIMB`, `CARD`, `PAYLATER_AKULAKU`, `PAYLATER_KREDIVO`, `PAYLATER_SPAYLATER`, `BANK_TRANSFER_MANUAL`. `COD` is added in phase 2 (PAY-07).
 
 The response includes `available: true|false` and a `reason` if unavailable (e.g., COD not served in the area).
 
@@ -502,9 +502,9 @@ Webhook rules:
 | PATCH | `/reviews/{id}` | Edit a review within 7 days. |
 | POST | `/reviews/{id}/helpful` | Mark as helpful (once per user). |
 | POST | `/reviews/{id}/reports` | Report a review. |
-| POST | `/media/review-uploads` | Get a temporary upload URL (presigned). |
+| POST | `/media/uploads` | Request a presigned upload URL. Body: `purpose` (`PROFILE_PHOTO`, `REVIEW_MEDIA`, `RETURN_EVIDENCE`), `content_type`. |
 
-Review image upload: the client requests a presigned URL, uploads directly to object storage, then sends the `media_id` when creating the review. Limits: 5 images, 5 MB each, JPEG, PNG, or WebP.
+Customer media upload: the client requests a presigned URL for a purpose, uploads directly to object storage, then sends the `media_id` when creating the profile update, review, or return. Limits: 5 MB per file; one file for a profile photo, five files per review, and up to ten files per return. JPEG, PNG, or WebP. The media service lands in Phase 0.5, customer presigned uploads land with accounts in Sprint 5, and the review flow enables them in Sprint 6.
 
 ## 12. Wishlist
 
@@ -576,23 +576,25 @@ Every write below requires the `product.write` permission. Request and response 
 
 | Method | Path | Description |
 |---|---|---|
+| POST | `/admin/v1/brands` | Create a brand. Planned for Sprint 1. |
+| PATCH | `/admin/v1/brands/{id}` | Update a brand, including logo and official distributor flag. Planned for Sprint 1. |
 | POST | `/admin/v1/categories` | Create a category. |
 | PATCH | `/admin/v1/categories/{id}` | Update a category. Parent changes that would create a cycle are rejected. |
 | POST | `/admin/v1/attribute-definitions` | Create an attribute definition (filter and spec value types). |
 | POST | `/admin/v1/products` | Create a product in `DRAFT` status. |
 | PATCH | `/admin/v1/products/{id}` | Update a product. `category_ids` replaces the category list, and the first ID is the primary category. |
 | PUT | `/admin/v1/products/{id}/attributes` | Replace all attribute values. Each value must match its definition type. |
-| POST | `/admin/v1/products/{id}/publish` | Publish. Validates completeness: at least one active variant, an image, a category, and a warranty type other than `NONE`. Returns 422 `PRODUCT_INCOMPLETE` with the reasons. |
+| POST | `/admin/v1/products/{id}/publish` | Publish. Validates completeness: at least one active variant, four images (PDP-01), a category, and a warranty type other than `NONE`. The four-image rule is raised from the current one-image check when the media pipeline lands. Returns 422 `PRODUCT_INCOMPLETE` with the reasons. |
 | POST | `/admin/v1/products/{id}/archive` | Archive. |
 | POST | `/admin/v1/products/{id}/variants` | Add a variant. |
 | PATCH | `/admin/v1/variants/{id}` | Update a variant. `version` is required. A stale version returns 409. A price change is recorded in `price_history`. |
-| POST | `/admin/v1/products/{id}/images` | Add an image. The URL must be `https`. `variant_id` is optional. |
-| DELETE | `/admin/v1/images/{id}` | Delete an image. |
+| POST | `/admin/v1/products/{id}/images` | Add an image from the media library by `media_id` (preferred; enabled with the product form in Sprint 1). An external `https` `url` remains accepted as a fallback and must pass the same alt-text and dimension checks. `variant_id` is optional. |
+| DELETE | `/admin/v1/images/{id}` | Delete an image. The media asset itself is kept and its usage is removed. |
 | GET | `/admin/v1/products?status=DRAFT&q=...` | Product list with filters. Planned, not yet implemented. |
-| POST | `/admin/v1/imports/products` | Import CSV or XLSX. Returns `job_id`. Planned, not yet implemented. |
-| GET | `/admin/v1/imports/{job_id}` | Import status and error report. Planned, not yet implemented. |
 
 ### 17.2 Inventory
+
+Every write below requires `stock.write`.
 
 | Method | Path | Description |
 |---|---|---|
@@ -656,6 +658,34 @@ Every write below requires the `product.write` permission. Request and response 
 | GET | `/admin/v1/reports/products/top?limit=20` | Top products. |
 | GET | `/admin/v1/audit-logs?entity_type=...&entity_id=...` | Audit logs. |
 
+### 17.8 Media and Import Jobs
+
+Media-library writes require the `media.write` permission. Product imports require `product.write`; stock imports require `stock.write`, added with the inventory module in Sprint 3. Interactive admin uploads use multipart through the API; bulk uploads use a CLI or presigned flow and write the same media records.
+
+| Method | Path | Description |
+|---|---|---|
+| POST | `/admin/v1/media` | Upload one image (`multipart/form-data`). Limits: 10 MB, JPEG/PNG/WebP, minimum 1200 px on the long edge. Returns the media asset with its CDN URL and variants. Planned for Phase 0.5. |
+| GET | `/admin/v1/media?status=UNASSIGNED&cursor=...` | List media assets, including usage status. Planned. |
+| DELETE | `/admin/v1/media/{id}` | Delete an unused asset. Returns 409 if a usage exists. Planned. |
+| GET | `/admin/v1/imports/products/template?format=csv\|xlsx` | Download template v1. Planned. |
+| POST | `/admin/v1/imports/products?mode=validate\|commit` | Upload a CSV/XLSX import. Returns 202 with `job_id`. Planned. |
+| GET | `/admin/v1/imports/{job_id}` | Job status, counters, and a page of row errors. Planned. |
+| GET | `/admin/v1/imports/{job_id}/report` | Download the CSV error report. Planned. |
+
+Media rules:
+- The API validates MIME and magic bytes, strips EXIF unless required, and generates WebP variants at 400, 800, and 1600 px with `sharp`.
+- Objects are stored in Cloudflare R2 and served from an immutable CDN URL. Keys follow `products/{sku}/{index}.{ext}`, `categories/{slug}/icon.{ext}`, `banners/{id}/{label}.{ext}`, `reviews/{review_id}/{index}.{ext}`, and `returns/{return_id}/{index}.{ext}`.
+- `product_images.media_id`, `review_media.media_id`, and `users.avatar_media_id` link to the library. External `https` URLs remain accepted for legacy images and as an import fallback only.
+- Customer profile-photo, review, and return uploads use presigned URLs with 5 MB per file: one file for a profile photo, five per review, and ten per return. This is enabled with accounts in Sprint 5 and reused by reviews/returns in Sprint 6.
+
+Import rules:
+- Template v1 contains `Products`, `Variants`, and `Images` sheets. Products are keyed by `product_slug`; variants by `sku`; images reference `media_key` values from the media manifest. A `media_key` is the `media_assets.storage_key` value.
+- Default behavior is a dry run (`mode=validate`). `mode=commit` applies valid rows and returns the remaining errors. `atomic=true` rolls back the whole job on the first failure.
+- Limits: 10 MB per file and 5,000 rows per job. Files above that use a CLI batch that creates multiple jobs.
+- Imports are idempotent by `product_slug` and `sku`. Patching is the default; omitted fields are left unchanged and `status` defaults to `DRAFT`.
+- Stock imports use `POST /admin/v1/stock/imports`, create an `import_jobs` row with `type=STOCK_IMPORT`, and reuse the same status and report endpoints.
+- Source files and error reports are kept in R2 for 30 days. Job metadata is kept for 1 year.
+
 ## 18. Realtime
 
 WebSocket connection at `wss://realtime.nusatronik.id`, authenticated with an access token.
@@ -672,7 +702,8 @@ If the connection drops, the client falls back to polling every 15 seconds until
 ## 19. API Security
 
 - All public endpoints are rate limited per IP and per user.
-- CORS allows only official domains (`nusatronik.fauki.com` and `nusatronik-admin.onrender.com` for staging), set through `CORS_ORIGINS`.
+- Admin media and import uploads are rate limited per account and enforce the file limits in section 17.8.
+- CORS allows only official domains (`nusatronik.fauki.com`, `nusatronik-admin.fauki.com`, and their Render staging hosts), set through `CORS_ORIGINS`.
 - Input validation uses the same Zod schemas as the frontend (`shared/types`).
 - Endpoints returning personal data use `Cache-Control: private, no-store`.
 - Never return password hashes, raw tokens, card numbers, or other sensitive data.
