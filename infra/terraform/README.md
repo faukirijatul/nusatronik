@@ -13,6 +13,8 @@ Provisions the demo infrastructure on free tiers for the `dev` and `staging` env
 
 Environments are defined in `variables.tf` (`environments`). All resources live in one Terraform Cloud workspace, `nusatronik-infra`.
 
+R2 scope today: Terraform creates the buckets and passes `R2_BUCKET` to the backend. Access keys, bucket CORS, the public asset domain/CDN, and the worker runtime are not managed here yet; they are Phase 0.5 work in ROADMAP.md.
+
 Free-tier notes:
 - Render free web services sleep after 15 minutes without traffic, and the first request after that is slow.
 - Neon, Upstash, and R2 regions are in Singapore (`aws-ap-southeast-1`, `ap-southeast-1`, and `APAC`). ADR-005 requires Jakarta for production data. This setup is for the demo only.
